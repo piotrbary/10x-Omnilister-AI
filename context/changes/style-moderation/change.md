@@ -15,6 +15,8 @@ z automatycznym ukryciem po 3 niezależnych zgłoszeniach.
 
 ## Source
 
+- GitHub: epik [#13](https://github.com/piotrbary/10x-Omnilister-AI/issues/13) · US-01 #14 · US-02 #15 · US-03 #16 · US-04 #17
+
 - Epik i historyjki: [epic.md](./epic.md)
 - Specyfikacje: [specs/](./specs/)
 - Review specyfikacji (inny model niż autor): [reviews/](./reviews/)

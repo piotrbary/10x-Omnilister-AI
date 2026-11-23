@@ -1,5 +1,7 @@
 # E-01: Moderacja globalnej biblioteki stylów
 
+GitHub: epik #13 · historyjki #14, #15, #16, #17
+
 ## Problem
 
 Globalna biblioteka stylów (S-04) pozwala każdemu opublikować prompt widoczny dla
@@ -67,7 +69,7 @@ Tabela przejść (n = liczba otwartych zgłoszeń **przed** zdarzeniem):
 
 ## Historyjki
 
-### US-01: Rola moderatora
+### US-01: Rola moderatora (#14)
 
 **Jako** właściciel produktu **chcę** nadać wybranej osobie rolę moderatora,
 **aby** mogła zarządzać biblioteką stylów bez dostępu do danych sprzedawców.
@@ -86,7 +88,7 @@ Kryteria akceptacji:
 
 Spec: [specs/US-01-moderator-role.md](./specs/US-01-moderator-role.md)
 
-### US-02: Zgłoszenie stylu
+### US-02: Zgłoszenie stylu (#15)
 
 **Jako** sprzedawca **chcę** zgłosić cudzy publiczny styl z powodem,
 **aby** szkodliwe style znikały z biblioteki.
@@ -104,17 +106,17 @@ Kryteria akceptacji:
 6. **Given** styl `hidden` **when** ktoś (nie autor) go zgłasza — także ponownie **then** 404 `style_not_found`.
 7. **Given** powód `other` **then** komentarz (10–500 znaków po przycięciu spacji) jest wymagany; dla pozostałych
    opcjonalny (≤ 500). Reguła obowiązuje także przy bezpośrednim wywołaniu RPC (baza ją egzekwuje).
-10. Odpowiedź na zgłoszenie nie zdradza liczby zgłoszeń innych osób.
 8. **Given** styl prywatny innego użytkownika **when** go zgłaszam **then** 404 (istnienie ukryte).
 9. Stary mechanizm `styles.is_reported` / `reporter_user_id` jest usunięty (stare flagi odrzucamy —
    były zapisywalne przez autora, więc niewiarygodne), a UI biblioteki pokazuje „Zgłoszono” dla stylów,
    które zgłosiłem.
+10. Odpowiedź na zgłoszenie nie zdradza liczby zgłoszeń innych osób.
 11. Nikt poza RPC nie ustawia `moderation_status` — ani przy `INSERT`, ani przy `UPDATE` (uprawnienia kolumnowe).
 12. Styl `hidden` widzą tylko autor (z plakietką) — reszta użytkowników go nie widzi od pierwszego wdrożenia US-02.
 
 Spec: [specs/US-02-report-style.md](./specs/US-02-report-style.md)
 
-### US-03: Kolejka moderacji
+### US-03: Kolejka moderacji (#16)
 
 **Jako** moderator **chcę** widzieć listę stylów do przejrzenia z powodami zgłoszeń,
 **aby** szybko podejmować decyzje.
@@ -126,14 +128,14 @@ Kryteria akceptacji:
 2. Każda pozycja pokazuje: nazwę, kategorię, pełny prompt, autora (tylko skrócone id, bez e-maila),
    liczbę otwartych zgłoszeń i listę powodów z komentarzami. Tożsamość zgłaszających jest niedostępna
    dla moderatora także przez bezpośrednie REST Supabase.
-6. Moderator nie widzi cudzych prywatnych stylów, które nie trafiły do moderacji.
 3. **Given** `user` **when** wywołuje `GET /api/moderation/queue` **then** 403.
 4. Prompt stylu jest renderowany jako tekst (bez interpretacji HTML/Markdown).
 5. Pusta kolejka pokazuje komunikat „Brak stylów do przejrzenia”.
+6. Moderator nie widzi cudzych prywatnych stylów, które nie trafiły do moderacji.
 
 Spec: [specs/US-03-moderation-queue.md](./specs/US-03-moderation-queue.md)
 
-### US-04: Decyzja moderatora
+### US-04: Decyzja moderatora (#17)
 
 **Jako** moderator **chcę** ukryć albo przywrócić styl z notatką,
 **aby** biblioteka była czysta, a decyzje — prześledzalne.

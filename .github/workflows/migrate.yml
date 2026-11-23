@@ -42,22 +42,40 @@ jobs:
             [ -z "${!name}" ] && missing="$missing $name"
           done
           if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
+      - name: Password shape (never prints the value)
+        shell: python
+        run: |
+          import os, re
+          pw = os.environ["SUPABASE_DB_PASSWORD"]
+          print("length:", len(pw))
+          print("leading/trailing whitespace:", pw != pw.strip())
+          print("contains line break:", any(c in pw for c in (chr(10), chr(13))))
+          print("only letters and digits:", bool(re.fullmatch(r"[A-Za-z0-9]+", pw.strip())))
+          print("looks like an access token (sbp_):", pw.strip().startswith("sbp_"))
+      - name: Build connection string
+        shell: python
+        run: |
+          import os, re, urllib.parse
+          m = re.match(r"^https://([a-z0-9]{20})\.supabase\.co", os.environ["SUPABASE_URL"])
+          if not m:
+              raise SystemExit("::error::Could not read the project ref from SUPABASE_URL")
+          ref = m.group(1)
+          pw = urllib.parse.quote(os.environ["SUPABASE_DB_PASSWORD"], safe="")
+          print(f"::add-mask::{pw}")
+          url = f"postgresql://postgres.{ref}:{pw}@{os.environ['POOLER_HOST']}:5432/postgres"
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write(f"DB_URL={url}\n")
+      - name: Login check (SELECT 1)
+        run: |
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          psql "$DB_URL" -tAc "select 'login ok as ' || current_user"
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Build connection string
-        run: |
-          ref=$(printf '%s' "$SUPABASE_URL" | sed -E 's#^https://([a-z0-9]+)\.supabase\.co.*#\1#')
-          if ! printf '%s' "$ref" | grep -Eq '^[a-z0-9]{20}$'; then
-            echo "::error::Could not read the project ref from SUPABASE_URL"; exit 1
-          fi
-          pw=$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["SUPABASE_DB_PASSWORD"], safe=""))')
-          echo "::add-mask::$pw"
-          echo "DB_URL=postgresql://postgres.${ref}:${pw}@${POOLER_HOST}:5432/postgres" >> "$GITHUB_ENV"
-      # The URL contains the password; GitHub masks it in logs and the runner is ephemeral.
+      # DB_URL contains the password; GitHub masks it in logs and the runner is ephemeral.
       - name: Migration history (local vs remote)
         run: npx supabase migration list --db-url "$DB_URL"
       - name: Dry run

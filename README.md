@@ -73,7 +73,7 @@ Projekt został przeanalizowany względem minimalnych wymagań technicznych blok
 
 ## Prerequisites
 
-- Node.js v22.14.0 (zgodnie z `.nvmrc`)
+- Node.js 24 (zgodnie z `.nvmrc`; `.npmrc` używa `--use-system-ca`, które wymaga Node ≥ 22.15)
 - npm
 
 ## Getting Started

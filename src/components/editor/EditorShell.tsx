@@ -16,7 +16,7 @@ import PromptDrawer from "./PromptDrawer";
 
 interface EditorShellProps {
   objectId: string | null;
-  user: { email: string } | null;
+  user: { email: string; isModerator?: boolean } | null;
 }
 
 const VALID_CATEGORIES: ObjectCategory[] = ["car", "real-estate", "item"];

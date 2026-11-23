@@ -40,6 +40,11 @@ if (supabase) {
           Omnilister AI
         </a>
         <div class="flex items-center gap-4">
+          {Astro.locals.role === "moderator" && (
+            <a href="/moderation" class="text-sm font-medium" style="color: var(--dt-color-ink);">
+              Moderacja
+            </a>
+          )}
           <span class="text-sm" style="color: var(--dt-color-steel);">
             {user.email}
           </span>

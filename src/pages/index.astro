@@ -8,5 +8,9 @@ const objectId = Astro.url.searchParams.get("objectId");
 ---
 
 <Layout title="Studio — Omnilister AI">
-  <EditorShell objectId={objectId} user={user ? { email: user.email ?? "" } : null} client:load />
+  <EditorShell
+    objectId={objectId}
+    user={user ? { email: user.email ?? "", isModerator: Astro.locals.role === "moderator" } : null}
+    client:load
+  />
 </Layout>

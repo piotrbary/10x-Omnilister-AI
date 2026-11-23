@@ -35,7 +35,7 @@ export const GET: APIRoute = async (context) => {
 
   let query = supabase
     .from("styles")
-    .select("id, name, category, prompt, description, is_public, usage_count, is_reported, user_id, created_at")
+    .select("id, name, category, prompt, description, is_public, usage_count, moderation_status, user_id, created_at")
     .eq("category", category)
     .order("usage_count", { ascending: false })
     .order("created_at", { ascending: false });
@@ -50,7 +50,27 @@ export const GET: APIRoute = async (context) => {
     return new Response(JSON.stringify({ error: error.message }), { status: 500 });
   }
 
-  const styles = (data ?? []).map((row) => ({
+  // US-02: which of THESE styles did the caller report (open reports only)? Filtered by
+  // reporter AND by the ids on this page, so PostgREST's max_rows can't drop flags.
+  const rows = data ?? [];
+  const reportedByMe = new Set<string>();
+  if (rows.length > 0) {
+    const { data: mine, error: reportsError } = await supabase
+      .from("style_reports")
+      .select("style_id")
+      .eq("status", "open")
+      .eq("reporter_user_id", user.id)
+      .in(
+        "style_id",
+        rows.map((row) => row.id),
+      );
+    if (reportsError) {
+      return new Response(JSON.stringify({ error: "internal_error" }), { status: 500 });
+    }
+    for (const report of mine) reportedByMe.add(report.style_id);
+  }
+
+  const styles = rows.map((row) => ({
     id: row.id,
     name: row.name,
     category: row.category,
@@ -58,8 +78,11 @@ export const GET: APIRoute = async (context) => {
     description: row.description,
     is_public: row.is_public,
     usage_count: row.usage_count,
-    is_reported: row.is_reported,
     is_mine: row.user_id === user.id,
+    is_system: row.user_id === null,
+    reported_by_me: reportedByMe.has(row.id),
+    // Moderation state is the author's business only (others never see hidden styles).
+    moderation_status: row.user_id === user.id ? row.moderation_status : undefined,
     created_at: row.created_at,
   }));
 

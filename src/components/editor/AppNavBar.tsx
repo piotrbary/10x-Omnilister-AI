@@ -1,5 +1,5 @@
 interface AppNavBarProps {
-  user: { email: string } | null;
+  user: { email: string; isModerator?: boolean } | null;
   onSignIn: () => void;
   onBrowseObjects: () => void;
   onNewProject: () => void;
@@ -68,6 +68,22 @@ export default function AppNavBar({ user, onSignIn, onBrowseObjects, onNewProjec
           >
             Obiekty
           </button>
+        )}
+
+        {user?.isModerator && (
+          <a
+            href="/moderation"
+            style={{
+              fontSize: "13px",
+              fontWeight: 400,
+              color: "rgba(255,255,255,0.5)",
+              padding: "5px 10px",
+              borderRadius: "6px",
+              textDecoration: "none",
+            }}
+          >
+            Moderacja
+          </a>
         )}
       </div>
 

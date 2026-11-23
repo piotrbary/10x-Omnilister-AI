@@ -16,6 +16,10 @@ import type { Database } from "@/types/database.generated";
 export const TEST_USERS = {
   A: { id: "11111111-1111-1111-1111-111111111111", email: "usera@test.local", password: "testpass123" },
   B: { id: "22222222-2222-2222-2222-222222222222", email: "userb@test.local", password: "testpass123" },
+  C: { id: "33333333-3333-3333-3333-333333333333", email: "userc@test.local", password: "testpass123" },
+  D: { id: "44444444-4444-4444-4444-444444444444", email: "userd@test.local", password: "testpass123" },
+  // Seeded with profiles.role = 'moderator' (supabase/seed.sql).
+  M: { id: "55555555-5555-5555-5555-555555555555", email: "moderator@test.local", password: "testpass123" },
 } as const;
 
 export type TestUser = keyof typeof TEST_USERS;
@@ -63,4 +67,20 @@ export async function cookieHeaderFor(which: TestUser): Promise<string> {
   if (error) throw new Error(`writer sign-in as ${which} failed: ${error.message}`);
   if (jar.size === 0) throw new Error("no auth cookies captured from ssr writer");
   return [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
+}
+
+// Direct SQL as the local `postgres` superuser — for assertions PostgREST can't make
+// (effective privileges, auth.users cleanup). Local Supabase CLI default; CI sets DB_URL
+// from `supabase status`. Never point this at a remote database.
+const LOCAL_DB_URL = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+
+export async function withSql<T>(fn: (client: import("pg").Client) => Promise<T>): Promise<T> {
+  const { Client } = await import("pg");
+  const client = new Client({ connectionString: process.env.DB_URL ?? LOCAL_DB_URL });
+  await client.connect();
+  try {
+    return await fn(client);
+  } finally {
+    await client.end();
+  }
 }

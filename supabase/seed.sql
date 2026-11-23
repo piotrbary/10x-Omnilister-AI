@@ -1,5 +1,5 @@
 -- =============================================================================
--- Test fixtures — two confirmed, owner-distinct users (A and B)
+-- Test fixtures — confirmed users A, B, C, D (role user) and M (role moderator)
 -- Loaded by `supabase db reset` / `supabase start` (config.toml [db.seed]).
 -- enable_confirmations = false (config.toml:209) → these are immediately
 -- sign-in-able with no email round-trip.
@@ -33,6 +33,27 @@ INSERT INTO auth.users (
    now(), now(),
    '{"provider":"email","providers":["email"]}', '{}',
    now(), now(),
+   '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000',
+   '33333333-3333-3333-3333-333333333333', 'authenticated', 'authenticated',
+   'userc@test.local', crypt('testpass123', gen_salt('bf')),
+   now(), now(),
+   '{"provider":"email","providers":["email"]}', '{}',
+   now(), now(),
+   '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000',
+   '44444444-4444-4444-4444-444444444444', 'authenticated', 'authenticated',
+   'userd@test.local', crypt('testpass123', gen_salt('bf')),
+   now(), now(),
+   '{"provider":"email","providers":["email"]}', '{}',
+   now(), now(),
+   '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000',
+   '55555555-5555-5555-5555-555555555555', 'authenticated', 'authenticated',
+   'moderator@test.local', crypt('testpass123', gen_salt('bf')),
+   now(), now(),
+   '{"provider":"email","providers":["email"]}', '{}',
+   now(), now(),
    '', '', '', '')
 ON CONFLICT (id) DO NOTHING;
 
@@ -46,5 +67,17 @@ INSERT INTO auth.identities (
    'email', '11111111-1111-1111-1111-111111111111', now(), now(), now()),
   (gen_random_uuid(), '22222222-2222-2222-2222-222222222222',
    '{"sub":"22222222-2222-2222-2222-222222222222","email":"userb@test.local"}',
-   'email', '22222222-2222-2222-2222-222222222222', now(), now(), now())
+   'email', '22222222-2222-2222-2222-222222222222', now(), now(), now()),
+  (gen_random_uuid(), '33333333-3333-3333-3333-333333333333',
+   '{"sub":"33333333-3333-3333-3333-333333333333","email":"userc@test.local"}',
+   'email', '33333333-3333-3333-3333-333333333333', now(), now(), now()),
+  (gen_random_uuid(), '44444444-4444-4444-4444-444444444444',
+   '{"sub":"44444444-4444-4444-4444-444444444444","email":"userd@test.local"}',
+   'email', '44444444-4444-4444-4444-444444444444', now(), now(), now()),
+  (gen_random_uuid(), '55555555-5555-5555-5555-555555555555',
+   '{"sub":"55555555-5555-5555-5555-555555555555","email":"moderator@test.local"}',
+   'email', '55555555-5555-5555-5555-555555555555', now(), now(), now())
 ON CONFLICT (provider_id, provider) DO NOTHING;
+
+-- US-01: M is the seeded moderator (roles are assigned out-of-band, never via the API).
+UPDATE public.profiles SET role = 'moderator' WHERE id = '55555555-5555-5555-5555-555555555555';

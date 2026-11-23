@@ -116,6 +116,7 @@ export type Database = {
           ai_consent_confirmed_at: string | null
           created_at: string
           id: string
+          role: string
           storage_used_bytes: number
           updated_at: string
         }
@@ -123,6 +124,7 @@ export type Database = {
           ai_consent_confirmed_at?: string | null
           created_at?: string
           id: string
+          role?: string
           storage_used_bytes?: number
           updated_at?: string
         }
@@ -130,6 +132,7 @@ export type Database = {
           ai_consent_confirmed_at?: string | null
           created_at?: string
           id?: string
+          role?: string
           storage_used_bytes?: number
           updated_at?: string
         }
@@ -329,6 +332,8 @@ export type Database = {
         Args: { p_style_id: string }
         Returns: undefined
       }
+      is_moderator: { Args: Record<PropertyKey, never>; Returns: boolean }
+      norm_text: { Args: { t: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

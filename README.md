@@ -168,6 +168,24 @@ OPENROUTER_API_KEY=<openrouter-key>
 
 Ochrona tras jest w `src/middleware.ts` (tablica `PROTECTED_ROUTES`).
 
+## Role i moderacja
+
+Aplikacja ma dwie role zapisane w `profiles.role`:
+
+| Rola | Co może |
+|---|---|
+| `user` (domyślna) | własne obiekty, zdjęcia, transformacje i style; zgłaszanie cudzych stylów |
+| `moderator` | dodatkowo panel `/moderation` (kolejka zgłoszonych stylów); **nie** widzi prywatnych danych sprzedawców |
+
+Roli nie da się zmienić z poziomu aplikacji ani API: uprawnienia `INSERT`/`UPDATE` na `profiles` są odebrane rolom `anon` i `authenticated`. Moderatora nadaje się ręcznie w **Supabase → SQL Editor**:
+
+```sql
+update public.profiles set role = 'moderator'
+where id = (select id from auth.users where email = 'ktos@example.com');
+```
+
+Lokalnie (`supabase/seed.sql`) moderatorem jest `moderator@test.local` / `testpass123`.
+
 ## Deployment
 
 Projekt deployuje się na [Cloudflare Workers](https://workers.cloudflare.com/).

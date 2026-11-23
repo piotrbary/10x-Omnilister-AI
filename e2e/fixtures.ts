@@ -7,6 +7,7 @@ import type { Database } from "../src/types/database.generated";
 export const USERS = {
   A: { email: "usera@test.local", password: "testpass123" },
   B: { email: "userb@test.local", password: "testpass123" },
+  M: { email: "moderator@test.local", password: "testpass123" }, // profiles.role = 'moderator'
 } as const;
 export type SeedUser = keyof typeof USERS;
 

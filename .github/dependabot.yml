@@ -7,8 +7,21 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     groups:
+      # Stryker packages pin each other as exact peers — bump them together.
+      stryker:
+        patterns: ["@stryker-mutator/*"]
+      # Astro core + official integrations move in lockstep.
+      astro:
+        patterns: ["astro", "@astrojs/*"]
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # ESLint 10: eslint-plugin-react and eslint-plugin-jsx-a11y don't support it yet
+      # (peer ^9). Remove once they do; then bump eslint + @eslint/js together.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

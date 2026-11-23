@@ -4,6 +4,17 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+# One production deploy at a time. A burst of merges used to start several deploys
+# in parallel and Cloudflare answered "Rate limited [code: 10429]". With
+# cancel-in-progress: false a running deploy is never cut off mid-upload; GitHub keeps
+# at most one queued run (the newest), so the last merge is always what ships.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

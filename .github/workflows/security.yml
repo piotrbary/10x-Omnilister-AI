@@ -37,3 +37,7 @@ jobs:
         with:
           fail-on-severity: high
           comment-summary-in-pr: on-failure
+          # Temporary, single-advisory exception — remove with the astro 7 upgrade (issue #20).
+          # GHSA-26w7-cxv4-gfx2 (astro, AVIF image optimization RCE): already present on main
+          # (astro 6.3.1), no 6.x fix exists, and the app does not use astro:assets/<Image>/getImage.
+          allow-ghsas: GHSA-26w7-cxv4-gfx2

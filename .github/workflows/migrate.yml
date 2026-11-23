@@ -50,7 +50,7 @@ jobs:
       - run: npm ci
       - name: Build connection string
         run: |
-          ref=$(printf '%s' "$SUPABASE_URL" | sed -E 's#^https://([a-z0-9]+)\.supabase\.co.*##')
+          ref=$(printf '%s' "$SUPABASE_URL" | sed -E 's#^https://([a-z0-9]+)\.supabase\.co.*#\1#')
           if ! printf '%s' "$ref" | grep -Eq '^[a-z0-9]{20}$'; then
             echo "::error::Could not read the project ref from SUPABASE_URL"; exit 1
           fi

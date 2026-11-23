@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0 # full history so the base ref is available for the diff
 
       - name: Configure node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: "24" # code-reviewer relies on import.meta.main (Node 24)
 

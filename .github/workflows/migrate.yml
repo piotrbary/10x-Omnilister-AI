@@ -5,10 +5,13 @@ name: Migrate production DB
 # developer machine. Manual only: run it with dry_run first, read the plan, then
 # run it again with dry_run unchecked.
 #
+# Connects straight to Postgres through the Supabase session pooler (IPv4; GitHub
+# runners have no IPv6), so no Management API access token is needed.
+#
 # Secrets used:
 #   SUPABASE_URL           (already set for deploy) — the project ref is taken from it
-#   SUPABASE_ACCESS_TOKEN  personal access token (supabase.com/dashboard/account/tokens)
 #   SUPABASE_DB_PASSWORD   database password (Project Settings → Database)
+# Pooler host (not secret): Project → Connect → Session pooler.
 on:
   workflow_dispatch:
     inputs:
@@ -27,17 +30,15 @@ concurrency:
 jobs:
   migrate:
     runs-on: ubuntu-latest
-    # The CLI reads SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD from the environment,
-    # so no secret is ever passed as a command-line argument.
     env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      POOLER_HOST: aws-1-eu-central-1.pooler.supabase.com
     steps:
       - name: Check secrets
         run: |
           missing=""
-          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_URL; do
+          for name in SUPABASE_DB_PASSWORD SUPABASE_URL; do
             [ -z "${!name}" ] && missing="$missing $name"
           done
           if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
@@ -47,17 +48,20 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Link production project
+      - name: Build connection string
         run: |
-          ref=$(printf '%s' "$SUPABASE_URL" | sed -E 's#^https://([a-z0-9]+)\.supabase\.co.*#\1#')
+          ref=$(printf '%s' "$SUPABASE_URL" | sed -E 's#^https://([a-z0-9]+)\.supabase\.co.*##')
           if ! printf '%s' "$ref" | grep -Eq '^[a-z0-9]{20}$'; then
             echo "::error::Could not read the project ref from SUPABASE_URL"; exit 1
           fi
-          npx supabase link --project-ref "$ref"
+          pw=$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["SUPABASE_DB_PASSWORD"], safe=""))')
+          echo "::add-mask::$pw"
+          echo "DB_URL=postgresql://postgres.${ref}:${pw}@${POOLER_HOST}:5432/postgres" >> "$GITHUB_ENV"
+      # The URL contains the password; GitHub masks it in logs and the runner is ephemeral.
       - name: Migration history (local vs remote)
-        run: npx supabase migration list
+        run: npx supabase migration list --db-url "$DB_URL"
       - name: Dry run
-        run: npx supabase db push --dry-run
+        run: npx supabase db push --dry-run --db-url "$DB_URL"
       - name: Apply migrations
         if: ${{ !inputs.dry_run }}
-        run: npx supabase db push
+        run: npx supabase db push --db-url "$DB_URL"

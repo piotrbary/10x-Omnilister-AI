@@ -1,0 +1,63 @@
+name: Migrate production DB
+
+# Applies supabase/migrations/*.sql to the production Supabase project from
+# GitHub's runners (same place deploy.yml runs), so migrations never depend on a
+# developer machine. Manual only: run it with dry_run first, read the plan, then
+# run it again with dry_run unchecked.
+#
+# Secrets used:
+#   SUPABASE_URL           (already set for deploy) — the project ref is taken from it
+#   SUPABASE_ACCESS_TOKEN  personal access token (supabase.com/dashboard/account/tokens)
+#   SUPABASE_DB_PASSWORD   database password (Project Settings → Database)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show what would be applied"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    # The CLI reads SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD from the environment,
+    # so no secret is ever passed as a command-line argument.
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+    steps:
+      - name: Check secrets
+        run: |
+          missing=""
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_URL; do
+            [ -z "${!name}" ] && missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Link production project
+        run: |
+          ref=$(printf '%s' "$SUPABASE_URL" | sed -E 's#^https://([a-z0-9]+)\.supabase\.co.*#\1#')
+          if ! printf '%s' "$ref" | grep -Eq '^[a-z0-9]{20}$'; then
+            echo "::error::Could not read the project ref from SUPABASE_URL"; exit 1
+          fi
+          npx supabase link --project-ref "$ref"
+      - name: Migration history (local vs remote)
+        run: npx supabase migration list
+      - name: Dry run
+        run: npx supabase db push --dry-run
+      - name: Apply migrations
+        if: ${{ !inputs.dry_run }}
+        run: npx supabase db push

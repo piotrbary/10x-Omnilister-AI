@@ -98,10 +98,7 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
     if (creatingObject) return { type: "progress", message: "Tworzenie obiektu w bazie danych…" };
     if (uploads.length > 0) {
       const avg = Math.round(uploads.reduce((s, u) => s + u.progress, 0) / uploads.length);
-      const label =
-        uploads.length === 1
-          ? `Wgrywanie: ${uploads[0]!.name}`
-          : `Wgrywanie ${uploads.length} pliki`;
+      const label = uploads.length === 1 ? `Wgrywanie: ${uploads[0].name}` : `Wgrywanie ${uploads.length} pliki`;
       return { type: "progress", message: label, percent: avg };
     }
     if (status.type !== "idle") return status;
@@ -282,9 +279,12 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
     const uploadId = crypto.randomUUID();
     setUploads((prev) => [...prev, { id: uploadId, name: file.name, progress: 0 }]);
 
-    const updateProgress = (p: number) =>
+    const updateProgress = (p: number) => {
       setUploads((prev) => prev.map((u) => (u.id === uploadId ? { ...u, progress: p } : u)));
-    const removeUpload = () => setUploads((prev) => prev.filter((u) => u.id !== uploadId));
+    };
+    const removeUpload = () => {
+      setUploads((prev) => prev.filter((u) => u.id !== uploadId));
+    };
 
     try {
       const urlRes = await fetch(`/api/objects/${objId}/photos/upload-url`, {
@@ -329,7 +329,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
             reject(new Error(msg));
           }
         };
-        xhr.onerror = () => reject(new Error("Błąd sieci podczas przesyłania"));
+        xhr.onerror = () => {
+          reject(new Error("Błąd sieci podczas przesyłania"));
+        };
         xhr.open("PUT", urlData.signedUrl!);
         xhr.setRequestHeader("Content-Type", file.type);
         xhr.send(file);
@@ -403,7 +405,7 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
       setPhotos((prev) => [...prev, ...newPhotos]);
       setGuestFiles((prev) => {
         const m = new Map(prev);
-        newPhotos.forEach((p, i) => m.set(p.id, validFiles[i]!));
+        newPhotos.forEach((p, i) => m.set(p.id, validFiles[i]));
         return m;
       });
       setSelectedPhotoIndex(startIndex + newPhotos.length - 1);
@@ -442,7 +444,7 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
 
     const startIndex = photos.length;
     validFiles.forEach((file, i) => {
-      void uploadSingleFile(file, currentObjectId!, startIndex + i);
+      void uploadSingleFile(file, currentObjectId, startIndex + i);
     });
   }
 
@@ -485,11 +487,7 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
 
   /* ── Transform ───────────────────────────────────────────────────────── */
 
-  async function handleGuestTransform(
-    styleKey: string,
-    selectedPhoto: PhotoRecord,
-    customPrompt?: string,
-  ) {
+  async function handleGuestTransform(styleKey: string, selectedPhoto: PhotoRecord, customPrompt?: string) {
     const file = guestFiles.get(selectedPhoto.id);
     if (!file) {
       setStatus({ type: "info", message: "Brak pliku do transformacji" });
@@ -525,7 +523,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
         type: "success",
         message: "Transformacja zakończona — zaloguj się, aby zapisać do chmury ✓",
       });
-      setTimeout(() => setStatus({ type: "idle" }), 7000);
+      setTimeout(() => {
+        setStatus({ type: "idle" });
+      }, 7000);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Transformacja nie powiodła się";
       setStatus({ type: "error", message: msg });
@@ -583,7 +583,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
         setCurrentJobId(job.id);
         if (job.score_after) setScoreAfter(job.score_after);
         setStatus({ type: "success", message: "Transformacja zakończona pomyślnie ✓" });
-        setTimeout(() => setStatus({ type: "idle" }), 5000);
+        setTimeout(() => {
+          setStatus({ type: "idle" });
+        }, 5000);
       } else if (job.status === "failed") {
         throw new Error(job.error_message ?? "Transformacja zakończyła się błędem");
       } else {
@@ -611,7 +613,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
       if (res.ok) {
         setResultSaved(true);
         setStatus({ type: "success", message: "Wynik transformacji zapisany w bibliotece ✓" });
-        setTimeout(() => setStatus({ type: "idle" }), 4000);
+        setTimeout(() => {
+          setStatus({ type: "idle" });
+        }, 4000);
       } else {
         const data = (await res.json()) as { error?: string };
         setStatus({ type: "error", message: data.error ?? "Nie można zapisać wyniku" });
@@ -669,7 +673,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
         setObject(data.object);
         setShowSaveModal(false);
         setStatus({ type: "success", message: `Zapisano jako „${data.object.name}" ✓` });
-        setTimeout(() => setStatus({ type: "idle" }), 4000);
+        setTimeout(() => {
+          setStatus({ type: "idle" });
+        }, 4000);
       } else {
         const data = (await res.json()) as { error?: string };
         setStatus({ type: "error", message: data.error ?? "Nie można zapisać obiektu" });
@@ -692,7 +698,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
     <div className="editor-shell">
       <AppNavBar
         user={user}
-        onSignIn={() => openAuthModal("signin")}
+        onSignIn={() => {
+          openAuthModal("signin");
+        }}
         onBrowseObjects={() => void openObjectBrowser()}
         onNewProject={handleNewProject}
       />
@@ -711,7 +719,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
           isTransforming={isTransforming}
           isSaveable={isSaveable && !isGuest}
           onSave={handleOpenSave}
-          onOpenPrompts={() => setShowPromptDrawer(true)}
+          onOpenPrompts={() => {
+            setShowPromptDrawer(true);
+          }}
         />
       </div>
 
@@ -751,9 +761,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
           isTransforming={isTransforming}
           error={null}
           previewMode={previewMode}
-          onTogglePreview={() =>
-            setPreviewMode((prev) => (prev === "after" ? "before-after" : "after"))
-          }
+          onTogglePreview={() => {
+            setPreviewMode((prev) => (prev === "after" ? "before-after" : "after"));
+          }}
           currentJobId={currentJobId}
           resultSaved={resultSaved}
           onSaveResult={() => void handleSaveResult()}
@@ -766,7 +776,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
         open={showPromptDrawer}
         category={category}
         currentPrompt={currentPromptText}
-        onClose={() => setShowPromptDrawer(false)}
+        onClose={() => {
+          setShowPromptDrawer(false);
+        }}
         onApply={handleApplyPrompt}
       />
 
@@ -782,7 +794,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
         >
           <div
             style={{ position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.5)" }}
-            onClick={() => setShowObjectBrowser(false)}
+            onClick={() => {
+              setShowObjectBrowser(false);
+            }}
           />
           <div
             style={{
@@ -825,15 +839,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
 
             <div style={{ flex: 1, overflowY: "auto", padding: "8px" }}>
               {objectBrowserLoading ? (
-                <div
-                  style={{ padding: "20px", color: "rgba(255,255,255,0.4)", fontSize: "13px" }}
-                >
-                  Ładowanie…
-                </div>
+                <div style={{ padding: "20px", color: "rgba(255,255,255,0.4)", fontSize: "13px" }}>Ładowanie…</div>
               ) : objectList.length === 0 ? (
-                <div
-                  style={{ padding: "20px", color: "rgba(255,255,255,0.4)", fontSize: "13px" }}
-                >
+                <div style={{ padding: "20px", color: "rgba(255,255,255,0.4)", fontSize: "13px" }}>
                   Brak obiektów — utwórz pierwszy projekt
                 </div>
               ) : (
@@ -849,19 +857,15 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
                       border: "1px solid transparent",
                     }}
                     onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLDivElement).style.backgroundColor =
-                        "rgba(255,255,255,0.06)";
-                      (e.currentTarget as HTMLDivElement).style.borderColor =
-                        "rgba(255,255,255,0.08)";
+                      e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.06)";
+                      e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
                     }}
                     onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLDivElement).style.backgroundColor = "transparent";
-                      (e.currentTarget as HTMLDivElement).style.borderColor = "transparent";
+                      e.currentTarget.style.backgroundColor = "transparent";
+                      e.currentTarget.style.borderColor = "transparent";
                     }}
                   >
-                    <div style={{ fontSize: "13px", fontWeight: 500, color: "#fff" }}>
-                      {obj.name}
-                    </div>
+                    <div style={{ fontSize: "13px", fontWeight: 500, color: "#fff" }}>{obj.name}</div>
                     {obj.category && (
                       <div
                         style={{
@@ -884,13 +888,15 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
 
       {/* Auth modal */}
       {showAuthModal && (
-        <Modal onDismiss={() => setShowAuthModal(false)}>
+        <Modal
+          onDismiss={() => {
+            setShowAuthModal(false);
+          }}
+        >
           <div style={{ width: "340px" }}>
             {/* Brand */}
             <div style={{ textAlign: "center", marginBottom: "24px" }}>
-              <div
-                style={{ fontSize: "18px", fontWeight: 700, color: "var(--dt-color-ink)", marginBottom: "4px" }}
-              >
+              <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--dt-color-ink)", marginBottom: "4px" }}>
                 Omnilister AI
               </div>
               <div style={{ fontSize: "13px", color: "var(--dt-color-steel)" }}>
@@ -927,12 +933,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
                       fontSize: "13px",
                       fontWeight: 500,
                       cursor: "pointer",
-                      backgroundColor:
-                        authMode === mode ? "var(--dt-color-canvas)" : "transparent",
-                      color:
-                        authMode === mode ? "var(--dt-color-ink)" : "var(--dt-color-steel)",
-                      boxShadow:
-                        authMode === mode ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
+                      backgroundColor: authMode === mode ? "var(--dt-color-canvas)" : "transparent",
+                      color: authMode === mode ? "var(--dt-color-ink)" : "var(--dt-color-steel)",
+                      boxShadow: authMode === mode ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
                     }}
                   >
                     {mode === "signin" ? "Logowanie" : "Rejestracja"}
@@ -959,8 +962,12 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
                     type="email"
                     placeholder="E-mail"
                     value={authEmail}
-                    onChange={(e) => setAuthEmail(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter") void handleAuth(); }}
+                    onChange={(e) => {
+                      setAuthEmail(e.target.value);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") void handleAuth();
+                    }}
                     autoFocus
                     style={{
                       width: "100%",
@@ -977,8 +984,12 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
                     type="password"
                     placeholder="Hasło"
                     value={authPassword}
-                    onChange={(e) => setAuthPassword(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter") void handleAuth(); }}
+                    onChange={(e) => {
+                      setAuthPassword(e.target.value);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") void handleAuth();
+                    }}
                     style={{
                       width: "100%",
                       padding: "9px 12px",
@@ -1015,24 +1026,14 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
                     padding: "10px 0",
                     borderRadius: "8px",
                     border: "none",
-                    backgroundColor:
-                      authLoading || !authEmail.trim() || !authPassword.trim()
-                        ? "#9ca3af"
-                        : "#6366f1",
+                    backgroundColor: authLoading || !authEmail.trim() || !authPassword.trim() ? "#9ca3af" : "#6366f1",
                     color: "#fff",
                     fontSize: "14px",
                     fontWeight: 600,
-                    cursor:
-                      authLoading || !authEmail.trim() || !authPassword.trim()
-                        ? "not-allowed"
-                        : "pointer",
+                    cursor: authLoading || !authEmail.trim() || !authPassword.trim() ? "not-allowed" : "pointer",
                   }}
                 >
-                  {authLoading
-                    ? "Przetwarzanie…"
-                    : authMode === "signin"
-                      ? "Zaloguj się"
-                      : "Utwórz konto"}
+                  {authLoading ? "Przetwarzanie…" : authMode === "signin" ? "Zaloguj się" : "Utwórz konto"}
                 </button>
               </>
             )}
@@ -1042,7 +1043,11 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
 
       {/* Object save modal (cloud mode) */}
       {showSaveModal && (
-        <Modal onDismiss={() => setShowSaveModal(false)}>
+        <Modal
+          onDismiss={() => {
+            setShowSaveModal(false);
+          }}
+        >
           <h2
             style={{
               fontSize: "18px",
@@ -1073,7 +1078,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
             <input
               type="text"
               value={saveName}
-              onChange={(e) => setSaveName(e.target.value)}
+              onChange={(e) => {
+                setSaveName(e.target.value);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") void handleConfirmSave();
                 if (e.key === "Escape") setShowSaveModal(false);
@@ -1094,7 +1101,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
           </div>
           <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
             <button
-              onClick={() => setShowSaveModal(false)}
+              onClick={() => {
+                setShowSaveModal(false);
+              }}
               style={{
                 padding: "8px 16px",
                 borderRadius: "8px",

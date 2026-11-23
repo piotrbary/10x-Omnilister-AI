@@ -8,15 +8,24 @@ export interface StatusEntry {
   percent?: number;
 }
 
-const COLORS: Record<
-  StatusType,
-  { bar: string; dot: string; text: string; border: string; btnBorder: string }
-> = {
-  idle:     { bar: "var(--dt-color-surface)",    dot: "#d1d5db", text: "var(--dt-color-steel)", border: "var(--dt-color-hairline)", btnBorder: "#d1d5db" },
-  info:     { bar: "var(--dt-color-surface)",    dot: "#6b7280", text: "var(--dt-color-slate)", border: "var(--dt-color-hairline)", btnBorder: "#d1d5db" },
-  progress: { bar: "#eff6ff",                    dot: "#3b82f6", text: "#1e40af",               border: "#bfdbfe",                  btnBorder: "#93c5fd" },
-  success:  { bar: "#f0fdf4",                    dot: "#22c55e", text: "#15803d",               border: "#bbf7d0",                  btnBorder: "#86efac" },
-  error:    { bar: "#fef2f2",                    dot: "#ef4444", text: "#dc2626",               border: "#fecaca",                  btnBorder: "#fca5a5" },
+const COLORS: Record<StatusType, { bar: string; dot: string; text: string; border: string; btnBorder: string }> = {
+  idle: {
+    bar: "var(--dt-color-surface)",
+    dot: "#d1d5db",
+    text: "var(--dt-color-steel)",
+    border: "var(--dt-color-hairline)",
+    btnBorder: "#d1d5db",
+  },
+  info: {
+    bar: "var(--dt-color-surface)",
+    dot: "#6b7280",
+    text: "var(--dt-color-slate)",
+    border: "var(--dt-color-hairline)",
+    btnBorder: "#d1d5db",
+  },
+  progress: { bar: "#eff6ff", dot: "#3b82f6", text: "#1e40af", border: "#bfdbfe", btnBorder: "#93c5fd" },
+  success: { bar: "#f0fdf4", dot: "#22c55e", text: "#15803d", border: "#bbf7d0", btnBorder: "#86efac" },
+  error: { bar: "#fef2f2", dot: "#ef4444", text: "#dc2626", border: "#fecaca", btnBorder: "#fca5a5" },
 };
 
 interface StatusBarProps {
@@ -36,7 +45,9 @@ export default function StatusBar({ entry }: StatusBarProps) {
         setIsClamped(textRef.current.scrollHeight > textRef.current.clientHeight + 2);
       }
     }, 60);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+    };
   }, [entry.message, entry.type]);
 
   const message = entry.message ?? (entry.type === "idle" ? "Gotowy" : "");
@@ -67,18 +78,16 @@ export default function StatusBar({ entry }: StatusBarProps) {
         {/* Message text — clamped to 2 lines unless expanded */}
         <span
           ref={textRef}
-          style={
-            {
-              fontSize: "12px",
-              color: c.text,
-              flex: 1,
-              lineHeight: "1.5",
-              overflow: "hidden",
-              display: "-webkit-box",
-              WebkitBoxOrient: "vertical",
-              WebkitLineClamp: expanded ? "unset" : 2,
-            } as React.CSSProperties
-          }
+          style={{
+            fontSize: "12px",
+            color: c.text,
+            flex: 1,
+            lineHeight: "1.5",
+            overflow: "hidden",
+            display: "-webkit-box",
+            WebkitBoxOrient: "vertical",
+            WebkitLineClamp: expanded ? "unset" : 2,
+          }}
         >
           {message}
         </span>
@@ -104,9 +113,7 @@ export default function StatusBar({ entry }: StatusBarProps) {
                 }}
               />
             </div>
-            <span
-              style={{ fontSize: "11px", color: "#1e40af", fontVariantNumeric: "tabular-nums" }}
-            >
+            <span style={{ fontSize: "11px", color: "#1e40af", fontVariantNumeric: "tabular-nums" }}>
               {entry.percent}%
             </span>
           </div>
@@ -115,7 +122,9 @@ export default function StatusBar({ entry }: StatusBarProps) {
         {/* Szczegóły / Zwiń */}
         {isClamped && !expanded && (
           <button
-            onClick={() => setExpanded(true)}
+            onClick={() => {
+              setExpanded(true);
+            }}
             style={{
               fontSize: "11px",
               color: c.text,
@@ -134,7 +143,9 @@ export default function StatusBar({ entry }: StatusBarProps) {
         )}
         {expanded && (
           <button
-            onClick={() => setExpanded(false)}
+            onClick={() => {
+              setExpanded(false);
+            }}
             style={{
               fontSize: "11px",
               color: c.text,

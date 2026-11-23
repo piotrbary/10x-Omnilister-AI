@@ -55,7 +55,7 @@ function ScoreSection({ title, snapshot }: { title: string; snapshot: QualitySco
 
           <div>
             {DIMENSIONS.map(({ key, label }) => {
-              const val = snapshot[key] as number;
+              const val = snapshot[key];
               return (
                 <div
                   key={key}

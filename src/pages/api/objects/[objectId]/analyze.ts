@@ -28,10 +28,9 @@ export const POST: APIRoute = async (context) => {
 
   const parsed = AnalyzeBodySchema.safeParse(body);
   if (!parsed.success) {
-    return new Response(
-      JSON.stringify({ error: parsed.error.issues[0]?.message ?? "Validation failed" }),
-      { status: 400 },
-    );
+    return new Response(JSON.stringify({ error: parsed.error.issues[0]?.message ?? "Validation failed" }), {
+      status: 400,
+    });
   }
 
   const supabase = createClient(context.request.headers, context.cookies);
@@ -66,28 +65,27 @@ export const POST: APIRoute = async (context) => {
   const ownedIds = new Set((ownedPhotos ?? []).map((p) => p.id));
   const unauthorized = parsed.data.photo_ids.filter((id) => !ownedIds.has(id));
   if (unauthorized.length > 0) {
-    return new Response(
-      JSON.stringify({ error: `Photo(s) not found: ${unauthorized.join(", ")}` }),
-      { status: 400 },
-    );
+    return new Response(JSON.stringify({ error: `Photo(s) not found: ${unauthorized.join(", ")}` }), { status: 400 });
   }
 
   let result;
   try {
     result = await analyzeObject(objectId, parsed.data.photo_ids, supabase, user.id);
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : "Analysis failed" }),
-      { status: 500 },
-    );
+    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "Analysis failed" }), {
+      status: 500,
+    });
   }
 
   // Return 500 only if ALL photos failed
   const allFailed = result.photoScores.every((s: PhotoScoreResult) => "error" in s);
   if (allFailed) {
-    return new Response(JSON.stringify({ error: "All photos failed analysis", scores: result.photoScores, debug: result.debugLogs }), {
-      status: 500,
-    });
+    return new Response(
+      JSON.stringify({ error: "All photos failed analysis", scores: result.photoScores, debug: result.debugLogs }),
+      {
+        status: 500,
+      },
+    );
   }
 
   return new Response(

@@ -17,13 +17,7 @@ interface PromptDrawerProps {
   onApply: (prompt: string) => void;
 }
 
-export default function PromptDrawer({
-  open,
-  category,
-  currentPrompt,
-  onClose,
-  onApply,
-}: PromptDrawerProps) {
+export default function PromptDrawer({ open, category, currentPrompt, onClose, onApply }: PromptDrawerProps) {
   const [styles, setStyles] = useState<StyleEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [showSaveForm, setShowSaveForm] = useState(false);
@@ -104,9 +98,7 @@ export default function PromptDrawer({
             gap: "8px",
           }}
         >
-          <span
-            style={{ flex: 1, fontSize: "13px", fontWeight: 600, color: "rgba(255,255,255,0.8)" }}
-          >
+          <span style={{ flex: 1, fontSize: "13px", fontWeight: 600, color: "rgba(255,255,255,0.8)" }}>
             Moje style / prompty
           </span>
           <button
@@ -150,7 +142,9 @@ export default function PromptDrawer({
               <input
                 autoFocus
                 value={saveName}
-                onChange={(e) => setSaveName(e.target.value)}
+                onChange={(e) => {
+                  setSaveName(e.target.value);
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") void handleSave();
                   if (e.key === "Escape") setShowSaveForm(false);
@@ -174,8 +168,7 @@ export default function PromptDrawer({
                   padding: "5px 10px",
                   borderRadius: "6px",
                   border: "none",
-                  backgroundColor:
-                    !saveName.trim() || saving ? "rgba(124,58,237,0.25)" : "#7c3aed",
+                  backgroundColor: !saveName.trim() || saving ? "rgba(124,58,237,0.25)" : "#7c3aed",
                   color: !saveName.trim() || saving ? "rgba(255,255,255,0.3)" : "#fff",
                   fontSize: "11px",
                   fontWeight: 600,
@@ -188,7 +181,9 @@ export default function PromptDrawer({
             </div>
           ) : (
             <button
-              onClick={() => setShowSaveForm(true)}
+              onClick={() => {
+                setShowSaveForm(true);
+              }}
               disabled={!currentPrompt.trim()}
               style={{
                 width: "100%",
@@ -284,10 +279,7 @@ export default function PromptDrawer({
 
         {/* Footer */}
         <div style={{ padding: "10px 12px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-          <a
-            href="/styles"
-            style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", textDecoration: "none" }}
-          >
+          <a href="/styles" style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", textDecoration: "none" }}>
             Zarządzaj wszystkimi stylami →
           </a>
         </div>

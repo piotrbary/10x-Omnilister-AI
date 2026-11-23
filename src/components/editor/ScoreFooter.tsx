@@ -10,7 +10,15 @@ function ScoreColumn({ label, snapshot }: { label: string; snapshot: QualityScor
   return (
     <div style={{ flex: 1, padding: "16px 20px" }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: "8px", marginBottom: "12px" }}>
-        <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--dt-color-steel)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+        <span
+          style={{
+            fontSize: "13px",
+            fontWeight: 600,
+            color: "var(--dt-color-steel)",
+            textTransform: "uppercase",
+            letterSpacing: "0.05em",
+          }}
+        >
           {label}
         </span>
         {snapshot !== null ? (

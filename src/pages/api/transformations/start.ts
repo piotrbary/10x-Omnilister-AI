@@ -124,8 +124,8 @@ const handlePost: APIRoute = async (context) => {
     status: row.status as TransformationJob["status"],
     result_url: row.result_url,
     result_file_size_bytes: row.result_file_size_bytes,
-    score_before: (row.score_before as unknown as QualityScoreSnapshot | null),
-    score_after: (row.score_after as unknown as QualityScoreSnapshot | null),
+    score_before: row.score_before as unknown as QualityScoreSnapshot | null,
+    score_after: row.score_after as unknown as QualityScoreSnapshot | null,
     feedback: row.feedback as TransformationJob["feedback"],
     error_message: row.error_message,
     retry_count: row.retry_count,
@@ -142,7 +142,10 @@ const handlePost: APIRoute = async (context) => {
     .select(
       "id, user_id, object_id, photo_id, style_name, prompt, status, result_url, result_file_size_bytes, score_before, score_after, feedback, error_message, retry_count, created_at, updated_at",
     )
-    .in("id", jobs.map((j) => j.id));
+    .in(
+      "id",
+      jobs.map((j) => j.id),
+    );
 
   if (fetchErr || !finalRows) return json({ error: "Failed to fetch final job state" }, 500);
 
@@ -156,8 +159,8 @@ const handlePost: APIRoute = async (context) => {
     status: row.status as TransformationJob["status"],
     result_url: row.result_url,
     result_file_size_bytes: row.result_file_size_bytes,
-    score_before: (row.score_before as unknown as QualityScoreSnapshot | null),
-    score_after: (row.score_after as unknown as QualityScoreSnapshot | null),
+    score_before: row.score_before as unknown as QualityScoreSnapshot | null,
+    score_after: row.score_after as unknown as QualityScoreSnapshot | null,
     feedback: row.feedback as TransformationJob["feedback"],
     error_message: row.error_message,
     retry_count: row.retry_count,

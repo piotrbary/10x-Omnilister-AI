@@ -70,10 +70,7 @@ const TransformToolbar = forwardRef<ToolbarHandle, TransformToolbarProps>(functi
 
   function handleTransform() {
     if (!selectedPreset || isTransforming) return;
-    onTransform(
-      selectedPreset.key,
-      instructions !== selectedPreset.basePrompt ? instructions : undefined,
-    );
+    onTransform(selectedPreset.key, instructions !== selectedPreset.basePrompt ? instructions : undefined);
   }
 
   const divider = (
@@ -112,7 +109,9 @@ const TransformToolbar = forwardRef<ToolbarHandle, TransformToolbarProps>(functi
         {/* Category selector */}
         <select
           value={category}
-          onChange={(e) => onCategoryChange(e.target.value as ObjectCategory)}
+          onChange={(e) => {
+            onCategoryChange(e.target.value as ObjectCategory);
+          }}
           style={{
             flexShrink: 0,
             padding: "5px 10px",
@@ -138,16 +137,16 @@ const TransformToolbar = forwardRef<ToolbarHandle, TransformToolbarProps>(functi
         {presets.map((p) => (
           <button
             key={p.key}
-            onClick={() => handlePresetClick(p.key, p.basePrompt)}
+            onClick={() => {
+              handlePresetClick(p.key, p.basePrompt);
+            }}
             title={p.description}
             style={{
               padding: "5px 12px",
               borderRadius: "6px",
               border: "1px solid",
-              borderColor:
-                selectedStyleKey === p.key ? "rgba(139,92,246,0.6)" : "rgba(255,255,255,0.12)",
-              backgroundColor:
-                selectedStyleKey === p.key ? "rgba(139,92,246,0.2)" : "rgba(255,255,255,0.06)",
+              borderColor: selectedStyleKey === p.key ? "rgba(139,92,246,0.6)" : "rgba(255,255,255,0.12)",
+              backgroundColor: selectedStyleKey === p.key ? "rgba(139,92,246,0.2)" : "rgba(255,255,255,0.06)",
               color: selectedStyleKey === p.key ? "#c4b5fd" : "rgba(255,255,255,0.7)",
               fontSize: "12px",
               fontWeight: 500,
@@ -162,7 +161,9 @@ const TransformToolbar = forwardRef<ToolbarHandle, TransformToolbarProps>(functi
 
         {/* Instructions toggle */}
         <button
-          onClick={() => setShowInstructions(!showInstructions)}
+          onClick={() => {
+            setShowInstructions(!showInstructions);
+          }}
           style={{
             padding: "5px 10px",
             borderRadius: "6px",
@@ -203,7 +204,9 @@ const TransformToolbar = forwardRef<ToolbarHandle, TransformToolbarProps>(functi
         {/* Model selector */}
         <select
           value={selectedModel}
-          onChange={(e) => onModelChange(e.target.value)}
+          onChange={(e) => {
+            onModelChange(e.target.value);
+          }}
           title="Model AI do transformacji"
           style={{
             flexShrink: 0,
@@ -224,10 +227,7 @@ const TransformToolbar = forwardRef<ToolbarHandle, TransformToolbarProps>(functi
               </option>
             ))}
           </optgroup>
-          <optgroup
-            label="Ulepszają prompt → Gemini generuje (2-step)"
-            style={{ backgroundColor: "#1a1a2e" }}
-          >
+          <optgroup label="Ulepszają prompt → Gemini generuje (2-step)" style={{ backgroundColor: "#1a1a2e" }}>
             {TRANSFORMATION_MODELS.filter((m) => !m.supportsImageOutput).map((m) => (
               <option key={m.id} value={m.id} style={{ backgroundColor: "#1a1a2e" }}>
                 {m.label}
@@ -247,8 +247,7 @@ const TransformToolbar = forwardRef<ToolbarHandle, TransformToolbarProps>(functi
           style={{
             padding: "6px 16px",
             borderRadius: "6px",
-            backgroundColor:
-              !selectedPreset || isTransforming ? "rgba(124,58,237,0.25)" : "#7c3aed",
+            backgroundColor: !selectedPreset || isTransforming ? "rgba(124,58,237,0.25)" : "#7c3aed",
             color: !selectedPreset || isTransforming ? "rgba(255,255,255,0.3)" : "#fff",
             border: "none",
             fontSize: "13px",
@@ -297,7 +296,9 @@ const TransformToolbar = forwardRef<ToolbarHandle, TransformToolbarProps>(functi
         >
           <textarea
             value={instructions}
-            onChange={(e) => setInstructions(e.target.value)}
+            onChange={(e) => {
+              setInstructions(e.target.value);
+            }}
             placeholder="Zmodyfikuj prompt lub dodaj własne instrukcje do stylu…"
             rows={2}
             style={{

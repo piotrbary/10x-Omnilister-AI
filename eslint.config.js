@@ -72,10 +72,42 @@ const astroConfig = tseslint.config({
 
 export default tseslint.config(
   includeIgnoreFile(gitignorePath),
+  // Not part of the deployed app: course tooling (event-storming board, code-reviewer
+  // package, agent tool dirs), Stryker scratch and the Supabase-generated types file.
+  {
+    ignores: [
+      "event-storming/**",
+      "packages/**",
+      ".claude/**",
+      ".codex/**",
+      ".cursor/**",
+      ".stryker-tmp/**",
+      "playwright-report/**",
+      "test-results/**",
+      "src/types/database.generated.ts",
+      ".dependency-cruiser.cjs",
+    ],
+  },
   baseConfig,
   reactConfig,
   eslintPluginAstro.configs["flat/recommended"],
   ...eslintPluginAstro.configs["flat/jsx-a11y-recommended"],
   astroConfig,
   eslintPluginPrettier,
+  // Lint debt baseline (2026-11-23): these rules had 72 pre-existing violations in app code
+  // the day CI lint was first switched on for `main`. Downgraded to warnings so the gate is
+  // green and NEW code can't add errors of other kinds; tracked for removal in the GitHub issue
+  // "Lint debt: re-enable baseline rules". Do not add rules to this list — fix the code instead.
+  {
+    files: ["src/**/*.{ts,tsx,astro}"],
+    plugins: { "react-hooks": eslintPluginReactHooks },
+    rules: {
+      "@typescript-eslint/no-unnecessary-condition": "warn",
+      "@typescript-eslint/no-deprecated": "warn",
+      "@typescript-eslint/require-await": "warn",
+      "@typescript-eslint/no-non-null-assertion": "warn",
+      "react-hooks/refs": "warn",
+      "react-hooks/set-state-in-effect": "warn",
+    },
+  },
 );

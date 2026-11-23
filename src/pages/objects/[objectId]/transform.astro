@@ -64,7 +64,7 @@ if (photoIds.length > 0) {
   const { data: scoresData } = await supabase
     .from("quality_scores")
     .select(
-      "photo_id, sharpness, lighting, background, object_features, damage_defects, labels, angle_coverage, sales_readiness, overall_score, is_sales_ready, scored_at"
+      "photo_id, sharpness, lighting, background, object_features, damage_defects, labels, angle_coverage, sales_readiness, overall_score, is_sales_ready, scored_at",
     )
     .in("photo_id", photoIds)
     .order("scored_at", { ascending: false });
@@ -93,7 +93,9 @@ if (photoIds.length > 0) {
 const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 const { data: jobsData } = await supabase
   .from("transformations")
-  .select("id, user_id, object_id, photo_id, style_name, prompt, status, result_url, result_file_size_bytes, score_before, score_after, feedback, error_message, retry_count, created_at, updated_at")
+  .select(
+    "id, user_id, object_id, photo_id, style_name, prompt, status, result_url, result_file_size_bytes, score_before, score_after, feedback, error_message, retry_count, created_at, updated_at",
+  )
   .eq("object_id", objectId)
   .eq("user_id", user.id)
   .eq("status", "full_ready")

@@ -30,7 +30,7 @@ export function TransformationSession({ object, photos, scoresByPhotoId, initial
     return init;
   });
   const [startError, setStartError] = useState<string | null>(null);
-  const [startLoading, setStartLoading] = useState(false);
+  const [_startLoading, setStartLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -75,7 +75,11 @@ export function TransformationSession({ object, photos, scoresByPhotoId, initial
 
       const responseText = await res.text();
       let data: { jobs?: TransformationJob[]; error?: string } = {};
-      try { data = JSON.parse(responseText) as typeof data; } catch { /* non-JSON */ }
+      try {
+        data = JSON.parse(responseText) as typeof data;
+      } catch {
+        /* non-JSON */
+      }
 
       if (!res.ok || !data.jobs) {
         setStartError(data.error ?? "Failed to start transformation");

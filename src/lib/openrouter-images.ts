@@ -14,12 +14,7 @@ function uint8ArrayToBase64(bytes: Uint8Array): string {
  * Step 1 of the two-step flow: sends the image + style prompt to a vision/text model
  * and asks it to generate an optimized image-generation prompt.
  */
-async function enhancePrompt(
-  dataUrl: string,
-  stylePrompt: string,
-  model: string,
-  logs: string[],
-): Promise<string> {
+async function enhancePrompt(dataUrl: string, stylePrompt: string, model: string, logs: string[]): Promise<string> {
   logs.push(`[enhance] POST ${aiConfig.baseUrl}/chat/completions model=${model}`);
 
   const res = await fetch(`${aiConfig.baseUrl}/chat/completions`, {
@@ -63,7 +58,7 @@ Rules:
     throw new Error(`Prompt enhancement failed: HTTP ${res.status} — ${text.slice(0, 200)}`);
   }
 
-  const data = (await res.json()) as { choices: Array<{ message: { content: string } }> };
+  const data = (await res.json()) as { choices: { message: { content: string } }[] };
   const enhanced = data.choices?.[0]?.message?.content?.trim() ?? stylePrompt;
   logs.push(`[enhance] result preview: "${enhanced.slice(0, 120)}…"`);
   return enhanced;
@@ -73,12 +68,7 @@ Rules:
  * Step 2 (and the only step for image-native models): sends the original image + prompt
  * to an image-generation model and returns the decoded result buffer.
  */
-async function generateImage(
-  dataUrl: string,
-  prompt: string,
-  imageModel: string,
-  logs: string[],
-): Promise<Uint8Array> {
+async function generateImage(dataUrl: string, prompt: string, imageModel: string, logs: string[]): Promise<Uint8Array> {
   const keyPreview = (OPENROUTER_API_KEY ?? "").slice(0, 8) || "(missing)";
   logs.push(`[image] POST ${aiConfig.baseUrl}/chat/completions model=${imageModel} key=${keyPreview}...`);
 
@@ -114,19 +104,19 @@ async function generateImage(
     throw new Error(`Image generation failed: HTTP ${res.status} — ${text.slice(0, 200)}`);
   }
 
-  type ImageChoice = {
+  interface ImageChoice {
     message: {
       content?: string;
-      images?: Array<{ image_url?: { url?: string } }>;
+      images?: { image_url?: { url?: string } }[];
     };
-  };
+  }
   const data = (await res.json()) as { choices: ImageChoice[] };
   const imageDataUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
   logs.push(`[image] image_present=${!!imageDataUrl} preview="${imageDataUrl?.slice(0, 40)}…"`);
 
   if (!imageDataUrl) throw new Error("No image in model response");
 
-  const base64 = imageDataUrl.includes(",") ? imageDataUrl.split(",")[1]! : imageDataUrl;
+  const base64 = imageDataUrl.includes(",") ? imageDataUrl.split(",")[1] : imageDataUrl;
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);

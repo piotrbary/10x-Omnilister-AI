@@ -5,6 +5,7 @@ import PhotoGallery from "@/components/objects/PhotoGallery";
 import AnalysisSection from "@/components/AnalysisSection";
 import type { ObjectRecord, PhotoRecord } from "@/types/objects";
 import type { QualityScoreSnapshot } from "@/types/transformations";
+import type { ObjectCategory } from "@/lib/config";
 
 const user = Astro.locals.user;
 if (!user) {
@@ -63,7 +64,7 @@ if (photoIds.length > 0) {
   const { data: scoresData } = await supabase
     .from("quality_scores")
     .select(
-      "photo_id, sharpness, lighting, background, object_features, damage_defects, labels, angle_coverage, sales_readiness, overall_score, is_sales_ready, scored_at"
+      "photo_id, sharpness, lighting, background, object_features, damage_defects, labels, angle_coverage, sales_readiness, overall_score, is_sales_ready, scored_at",
     )
     .in("photo_id", photoIds)
     .order("scored_at", { ascending: false });
@@ -130,7 +131,7 @@ const photosForAnalysis = photos.map((p) => ({
               client:load
               objectId={objectId}
               photos={photosForAnalysis}
-              initialCategory={objectData.category as any}
+              initialCategory={objectData.category as ObjectCategory | null}
               initialFeaturesText={objectData.features_text}
               initialScores={scoresByPhotoId}
             />

@@ -22,10 +22,9 @@ export const POST: APIRoute = async (context) => {
 
   const parsed = FeedbackRequestSchema.safeParse(body);
   if (!parsed.success) {
-    return new Response(
-      JSON.stringify({ error: parsed.error.issues[0]?.message ?? "Validation failed" }),
-      { status: 400 },
-    );
+    return new Response(JSON.stringify({ error: parsed.error.issues[0]?.message ?? "Validation failed" }), {
+      status: 400,
+    });
   }
 
   const supabase = createClient(context.request.headers, context.cookies);

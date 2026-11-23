@@ -2,8 +2,7 @@ import type { ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const inputBase =
-  "w-full rounded-lg border px-3 py-2 pl-10 focus:outline-none focus:ring-2 transition-colors";
+const inputBase = "w-full rounded-lg border px-3 py-2 pl-10 focus:outline-none focus:ring-2 transition-colors";
 
 interface FormFieldProps {
   id: string;
@@ -38,7 +37,9 @@ export function FormField({
         {label}
       </label>
       <div className="relative">
-        <span className="absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: "var(--dt-color-steel)" }}>{icon}</span>
+        <span className="absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: "var(--dt-color-steel)" }}>
+          {icon}
+        </span>
         <input
           id={id}
           name={name ?? id}

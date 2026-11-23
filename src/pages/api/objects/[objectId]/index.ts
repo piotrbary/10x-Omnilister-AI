@@ -107,10 +107,9 @@ export const PATCH: APIRoute = async (context) => {
 
   const parsed = PatchObjectSchema.safeParse(body);
   if (!parsed.success) {
-    return new Response(
-      JSON.stringify({ error: parsed.error.issues[0]?.message ?? "Validation failed" }),
-      { status: 422 },
-    );
+    return new Response(JSON.stringify({ error: parsed.error.issues[0]?.message ?? "Validation failed" }), {
+      status: 422,
+    });
   }
 
   const supabase = createClient(context.request.headers, context.cookies);

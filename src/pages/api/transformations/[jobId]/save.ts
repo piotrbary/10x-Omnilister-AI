@@ -30,10 +30,9 @@ export const POST: APIRoute = async (context) => {
   }
 
   if (job.status !== "full_ready") {
-    return new Response(
-      JSON.stringify({ error: `Job must be full_ready to save; current status: ${job.status}` }),
-      { status: 400 },
-    );
+    return new Response(JSON.stringify({ error: `Job must be full_ready to save; current status: ${job.status}` }), {
+      status: 400,
+    });
   }
 
   // Pre-check storage limit before saving

@@ -19,7 +19,7 @@ jobs:
         working-directory: packages/code-reviewer
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0 # full history so the base ref is available for the diff
 

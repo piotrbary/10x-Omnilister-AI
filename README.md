@@ -63,7 +63,7 @@ Projekt został przeanalizowany względem minimalnych wymagań technicznych blok
 
 ## Stack technologiczny
 
-- [Astro](https://astro.build/) v6 — framework z renderowaniem server-first
+- [Astro](https://astro.build/) v7 — framework z renderowaniem server-first
 - [React](https://react.dev/) v19 — interaktywne komponenty (edytor)
 - [TypeScript](https://www.typescriptlang.org/) v5 — type-safe
 - [Tailwind CSS](https://tailwindcss.com/) v4 — warstwa stylów

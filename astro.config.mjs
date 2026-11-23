@@ -9,6 +9,9 @@ import cloudflare from "@astrojs/cloudflare";
 // https://astro.build/config
 export default defineConfig({
   output: "server",
+  // The app keeps auth in Supabase cookies and never uses Astro sessions. Disabling them
+  // stops the Cloudflare adapter from wiring a SESSION KV binding (auto-provisioned on deploy).
+  session: false,
   integrations: [react(), sitemap()],
   vite: {
     plugins: [tailwindcss()],

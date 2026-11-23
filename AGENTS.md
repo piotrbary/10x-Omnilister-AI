@@ -1,6 +1,6 @@
 # Repository Guidelines
 
-Omnilister AI is a web application built on the 10x Astro Starter: Astro 6 (SSR) + React 19 (islands) + TypeScript 5 strict + Tailwind CSS 4 + Supabase (auth/storage) + Cloudflare Workers edge runtime.
+Omnilister AI is a web application built on the 10x Astro Starter: Astro 7 (SSR, Vite 8) + React 19 (islands) + TypeScript 5 strict + Tailwind CSS 4 + Supabase (auth/storage) + Cloudflare Workers edge runtime.
 
 ## Hard Rules
 

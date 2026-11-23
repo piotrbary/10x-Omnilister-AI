@@ -20,8 +20,7 @@ export interface GptScoringResponse {
 }
 
 export type PhotoScoreResult =
-  | { photo_id: string; snapshot: QualityScoreSnapshot; score_id: string }
-  | { photo_id: string; error: string };
+  { photo_id: string; snapshot: QualityScoreSnapshot; score_id: string } | { photo_id: string; error: string };
 
 export interface ObjectAnalysisResult {
   category: ObjectCategory;

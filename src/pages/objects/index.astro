@@ -36,9 +36,13 @@ if (supabase) {
     <!-- App top nav — light surface -->
     <header style="background-color: var(--dt-color-canvas); border-bottom: 1px solid var(--dt-color-hairline);">
       <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
-        <a href="/" class="text-sm font-semibold" style="color: var(--dt-color-ink);">Omnilister AI</a>
+        <a href="/" class="text-sm font-semibold" style="color: var(--dt-color-ink);">
+          Omnilister AI
+        </a>
         <div class="flex items-center gap-4">
-          <span class="text-sm" style="color: var(--dt-color-steel);">{user.email}</span>
+          <span class="text-sm" style="color: var(--dt-color-steel);">
+            {user.email}
+          </span>
           <form method="POST" action="/api/auth/signout">
             <button
               type="submit"
@@ -56,7 +60,9 @@ if (supabase) {
     <main class="mx-auto max-w-5xl px-6 py-10">
       <!-- Page header -->
       <div class="mb-8 flex items-center justify-between">
-        <h1 class="text-3xl font-semibold tracking-[-0.5px]" style="color: var(--dt-color-ink);">Moje obiekty</h1>
+        <h1 class="text-3xl font-semibold tracking-[-0.5px]" style="color: var(--dt-color-ink);">
+          Moje obiekty
+        </h1>
       </div>
 
       <!-- Create form -->
@@ -68,43 +74,41 @@ if (supabase) {
       </div>
 
       <!-- Object list -->
-      {
-        objects.length === 0 ? (
-          <div
-            class="py-16 text-center"
-            style="border: 1px dashed var(--dt-color-hairline); border-radius: var(--dt-radius-lg);"
-          >
-            <p class="text-sm" style="color: var(--dt-color-slate);">
-              Brak obiektów — utwórz pierwszy powyżej.
-            </p>
-          </div>
-        ) : (
-          <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-            {objects.map((obj) => (
-              <a
-                href={`/objects/${obj.id}`}
-                class="block p-5 transition-shadow hover:shadow-[var(--dt-shadow-2)]"
-                style="background-color: var(--dt-color-canvas); border: 1px solid var(--dt-color-hairline); border-radius: var(--dt-radius-lg); box-shadow: var(--dt-shadow-1);"
-              >
-                <p class="font-semibold" style="color: var(--dt-color-ink);">
-                  {obj.name}
-                </p>
-                {obj.category && (
-                  <span
-                    class="mt-2 inline-block px-2 py-0.5 text-xs font-semibold"
-                    style="background-color: var(--dt-color-tint-lavender); color: var(--dt-color-brand-purple-800); border-radius: var(--dt-radius-xs);"
-                  >
-                    {obj.category}
-                  </span>
-                )}
-                <p class="mt-2 text-xs" style="color: var(--dt-color-steel);">
-                  {new Date(obj.createdAt).toLocaleDateString("pl-PL")}
-                </p>
-              </a>
-            ))}
-          </div>
-        )
-      }
+      {objects.length === 0 ? (
+        <div
+          class="py-16 text-center"
+          style="border: 1px dashed var(--dt-color-hairline); border-radius: var(--dt-radius-lg);"
+        >
+          <p class="text-sm" style="color: var(--dt-color-slate);">
+            Brak obiektów — utwórz pierwszy powyżej.
+          </p>
+        </div>
+      ) : (
+        <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {objects.map((obj) => (
+            <a
+              href={`/objects/${obj.id}`}
+              class="block p-5 transition-shadow hover:shadow-[var(--dt-shadow-2)]"
+              style="background-color: var(--dt-color-canvas); border: 1px solid var(--dt-color-hairline); border-radius: var(--dt-radius-lg); box-shadow: var(--dt-shadow-1);"
+            >
+              <p class="font-semibold" style="color: var(--dt-color-ink);">
+                {obj.name}
+              </p>
+              {obj.category && (
+                <span
+                  class="mt-2 inline-block px-2 py-0.5 text-xs font-semibold"
+                  style="background-color: var(--dt-color-tint-lavender); color: var(--dt-color-brand-purple-800); border-radius: var(--dt-radius-xs);"
+                >
+                  {obj.category}
+                </span>
+              )}
+              <p class="mt-2 text-xs" style="color: var(--dt-color-steel);">
+                {new Date(obj.createdAt).toLocaleDateString("pl-PL")}
+              </p>
+            </a>
+          ))}
+        </div>
+      )}
     </main>
   </div>
 </Layout>

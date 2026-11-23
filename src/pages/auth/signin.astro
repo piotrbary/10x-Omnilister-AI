@@ -14,11 +14,15 @@ const error = Astro.url.searchParams.get("error");
       <a href="/" class="mb-6 block text-center text-sm font-semibold" style="color: var(--dt-color-primary);">
         ← Omnilister AI
       </a>
-      <h1 class="mb-6 text-center text-2xl font-semibold" style="color: var(--dt-color-ink);">Zaloguj się</h1>
+      <h1 class="mb-6 text-center text-2xl font-semibold" style="color: var(--dt-color-ink);">
+        Zaloguj się
+      </h1>
       <SignInForm serverError={error} client:load />
       <p class="mt-4 text-center text-sm" style="color: var(--dt-color-slate);">
         Nie masz konta?{" "}
-        <a href="/auth/signup" style="color: var(--dt-color-primary);">Zarejestruj się</a>
+        <a href="/auth/signup" style="color: var(--dt-color-primary);">
+          Zarejestruj się
+        </a>
       </p>
     </div>
   </div>

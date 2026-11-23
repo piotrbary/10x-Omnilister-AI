@@ -124,20 +124,18 @@ const photosForAnalysis = photos.map((p) => ({
       </div>
 
       <!-- AI Analysis & Scoring -->
-      {
-        photos.length > 0 && (
-          <div class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
-            <AnalysisSection
-              client:load
-              objectId={objectId}
-              photos={photosForAnalysis}
-              initialCategory={objectData.category as ObjectCategory | null}
-              initialFeaturesText={objectData.features_text}
-              initialScores={scoresByPhotoId}
-            />
-          </div>
-        )
-      }
+      {photos.length > 0 && (
+        <div class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
+          <AnalysisSection
+            client:load
+            objectId={objectId}
+            photos={photosForAnalysis}
+            initialCategory={objectData.category as ObjectCategory | null}
+            initialFeaturesText={objectData.features_text}
+            initialScores={scoresByPhotoId}
+          />
+        </div>
+      )}
     </div>
   </div>
 </Layout>

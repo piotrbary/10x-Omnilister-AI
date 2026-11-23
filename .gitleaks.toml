@@ -1,0 +1,7 @@
+# Gitleaks config: default rules + one exact allowlisted value.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Supabase CLI local publishable key (public dev token for 127.0.0.1, documented in .env.test)"
+regexes = ['''sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH''']

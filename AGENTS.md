@@ -24,16 +24,31 @@ Omnilister AI is a web application built on the 10x Astro Starter: Astro 6 (SSR)
 
 ## Build, Test, and Development Commands
 
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Dev server (Cloudflare workerd runtime) |
-| `npm run build` | Production build — requires `SUPABASE_URL` + `SUPABASE_KEY` |
-| `npm run lint` | ESLint with strict type-checked rules |
-| `npm run lint:fix` | Auto-fix ESLint issues |
-| `npm run format` | Prettier across all file types |
-| `npm run preview` | Preview production build locally |
+| Command                 | Purpose                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `npm run dev`           | Dev server (Cloudflare workerd runtime)                                                                 |
+| `npm run build`         | Production build — requires `SUPABASE_URL` + `SUPABASE_KEY`                                             |
+| `npm run lint`          | ESLint with strict type-checked rules                                                                   |
+| `npm run lint:fix`      | Auto-fix ESLint issues                                                                                  |
+| `npm run format`        | Prettier across all file types                                                                          |
+| `npm run preview`       | Preview production build locally (workerd; reads `.dev.vars`)                                           |
+| `npm run test:unit`     | Unit tests only (`src/**/*.test.ts`), no services                                                       |
+| `npm test`              | Unit + integration (`tests/integration/**`) — needs `npx supabase start`                                |
+| `npm run test:e2e`      | Playwright E2E (`e2e/**`) on the built app — needs Supabase, `npm run build`, `.dev.vars`               |
+| `npm run test:contract` | Paid OpenRouter contract tests (`tests/contract/**`) — needs `OPENROUTER_API_KEY`; never in the PR gate |
 
-CI (`@.github/workflows/ci.yml`): `npm ci → astro sync → lint → build` on every push and PR to `master`. Both lint and build must pass. Build requires `SUPABASE_URL` and `SUPABASE_KEY` as GitHub repository secrets.
+CI runs on every PR to `main` (all must be green before merge):
+
+| Workflow       | What it gates                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`       | `npm ci → astro sync → lint → tsc → test:unit → build` (no secrets needed)                                      |
+| `test.yaml`    | unit + integration against a real local Supabase (migrations + `supabase/seed.sql`), incl. ownership/IDOR tests |
+| `e2e.yml`      | Playwright on the built app + local Supabase (sign-in → create object; user B can't open user A's object)       |
+| `security.yml` | gitleaks secret scan (`.gitleaks.toml`) + dependency review (blocks new high/critical vulns)                    |
+| `review.yaml`  | AI code review comment on the PR                                                                                |
+
+`contract.yml` (paid OpenRouter) runs weekly / on demand only. `deploy.yml` deploys `main` to Cloudflare Workers.
+Lint debt: a few rules are downgraded to `warn` for `src/**` (see the bottom of `eslint.config.js`) — never add to that list.
 
 ## Coding Style & Naming Conventions
 
@@ -45,4 +60,4 @@ Copy `.env.example` to `.env` for local development; copy it to `.dev.vars` as w
 
 ## Commit & Pull Request Guidelines
 
-No commit convention established yet. Use imperative-mood messages (`Add`, `Fix`, `Update`). PRs target `master`.
+Conventional Commits (`feat(scope): …`, `fix:`, `docs:`, `ci:`, `test:`). PRs target `main`. Line endings are LF (`.gitattributes`).

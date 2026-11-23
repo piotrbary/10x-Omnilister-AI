@@ -27,7 +27,9 @@ export default function CategorySelector({ value, onChange }: CategorySelectorPr
       </label>
       <select
         value={value}
-        onChange={(e) => onChange(e.target.value as ObjectCategory)}
+        onChange={(e) => {
+          onChange(e.target.value as ObjectCategory);
+        }}
         style={{
           width: "100%",
           padding: "8px 12px",

@@ -54,7 +54,16 @@ describe("scorePhoto — retry behavior", () => {
   });
 
   it("succeeds on second attempt after first fetch rejection", async () => {
-    const scores = { sharpness:8, lighting:8, background:8, object_features:8, damage_defects:8, labels:8, angle_coverage:8, sales_readiness:8 };
+    const scores = {
+      sharpness: 8,
+      lighting: 8,
+      background: 8,
+      object_features: 8,
+      damage_defects: 8,
+      labels: 8,
+      angle_coverage: 8,
+      sales_readiness: 8,
+    };
     vi.spyOn(globalThis, "fetch")
       .mockRejectedValueOnce(new Error("Transient error"))
       .mockResolvedValueOnce({

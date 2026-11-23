@@ -1,0 +1,6 @@
+# Repo uses LF everywhere (Prettier endOfLine). Keeps Windows checkouts lint-clean.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.svg text eol=lf
+*.pyc binary

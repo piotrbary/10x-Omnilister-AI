@@ -28,7 +28,7 @@ export const GET: APIRoute = async (context) => {
     return new Response(JSON.stringify({ error: "Job not found" }), { status: 404 });
   }
 
-  const storagePath = job.result_storage_path as string | null;
+  const storagePath = job.result_storage_path;
 
   if (!storagePath) {
     return new Response(JSON.stringify({ error: "No storage path recorded" }), { status: 404 });

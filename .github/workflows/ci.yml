@@ -1,24 +1,38 @@
 name: CI
 
+# PR gate, part 1: static checks + build + unit tests. Fast, no services.
+# Integration tests (real local Supabase) live in test.yaml, E2E in e2e.yml.
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  ci:
+  build-and-unit:
+    name: lint · typecheck · build · unit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npx astro sync
       - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run test:unit
+      # Build does not talk to Supabase; local placeholders keep the job secret-free
+      # (works for PRs from forks too). Production values are used only in deploy.yml.
       - run: npm run build
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_KEY: build-placeholder

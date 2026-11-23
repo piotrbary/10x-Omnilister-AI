@@ -28,13 +28,13 @@ const GPT_JSON_SCHEMA = {
       scores: {
         type: "object",
         properties: {
-          sharpness:       { type: "number" },
-          lighting:        { type: "number" },
-          background:      { type: "number" },
+          sharpness: { type: "number" },
+          lighting: { type: "number" },
+          background: { type: "number" },
           object_features: { type: "number" },
-          damage_defects:  { type: "number" },
-          labels:          { type: "number" },
-          angle_coverage:  { type: "number" },
+          damage_defects: { type: "number" },
+          labels: { type: "number" },
+          angle_coverage: { type: "number" },
           sales_readiness: { type: "number" },
         },
         required: SCORE_DIMENSIONS as unknown as string[],
@@ -61,10 +61,7 @@ Evaluate the photo on 8 quality dimensions, scoring each 0–10:
 IMPORTANT: Scores reflect PHOTO PRESENTATION QUALITY only — not the product's commercial value or condition.
 Also detect the object category ('car', 'real-estate', or 'item') and describe visible features in 2–3 factual sentences.`;
 
-function computeOverall(
-  scores: GptScoringResponse["scores"],
-  category: ObjectCategory,
-): number {
+function computeOverall(scores: GptScoringResponse["scores"], category: ObjectCategory): number {
   const weights = scoringConfig.categoryWeights[category];
   let weightedSum = 0;
   let totalWeight = 0;
@@ -92,7 +89,9 @@ async function _callGptVision(
 
   for (let attempt = 0; attempt <= aiConfig.maxRetries; attempt++) {
     try {
-      logs.push(`[vision #${attempt + 1}] POST ${aiConfig.baseUrl}/chat/completions model=${model} key=${keyPreview}... url_len=${signedUrl.length}`);
+      logs.push(
+        `[vision #${attempt + 1}] POST ${aiConfig.baseUrl}/chat/completions model=${model} key=${keyPreview}... url_len=${signedUrl.length}`,
+      );
 
       const response = await fetch(`${aiConfig.baseUrl}/chat/completions`, {
         method: "POST",
@@ -128,10 +127,12 @@ async function _callGptVision(
       }
 
       const data = (await response.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
+        choices?: { message?: { content?: string } }[];
       };
       const content = data?.choices?.[0]?.message?.content;
-      logs.push(`[vision #${attempt + 1}] content_len=${content?.length ?? 0} preview=${(content ?? "").slice(0, 120)}`);
+      logs.push(
+        `[vision #${attempt + 1}] content_len=${content?.length ?? 0} preview=${(content ?? "").slice(0, 120)}`,
+      );
 
       if (!content) throw new Error("Empty content from GPT-4o response");
 
@@ -148,23 +149,19 @@ async function _callGptVision(
 
       const overall = computeOverall(gpt.scores, category);
       const snapshot: QualityScoreSnapshot = {
-        sharpness:       gpt.scores.sharpness,
-        lighting:        gpt.scores.lighting,
-        background:      gpt.scores.background,
+        sharpness: gpt.scores.sharpness,
+        lighting: gpt.scores.lighting,
+        background: gpt.scores.background,
         object_features: gpt.scores.object_features,
-        damage_defects:  gpt.scores.damage_defects,
-        labels:          gpt.scores.labels,
-        angle_coverage:  gpt.scores.angle_coverage,
+        damage_defects: gpt.scores.damage_defects,
+        labels: gpt.scores.labels,
+        angle_coverage: gpt.scores.angle_coverage,
         sales_readiness: gpt.scores.sales_readiness,
         overall,
         is_sales_ready: overall >= scoringConfig.salesReadinessThreshold,
       };
 
-      const gptCategory = (
-        scoringConfig.categories.includes(gpt.category as ObjectCategory)
-          ? gpt.category
-          : category
-      ) as ObjectCategory;
+      const gptCategory = scoringConfig.categories.includes(gpt.category) ? gpt.category : category;
 
       logs.push(`[vision #${attempt + 1}] SUCCESS overall=${overall} category=${gptCategory}`);
       return { snapshot, gptCategory, featuresText: gpt.features_text ?? "" };
@@ -222,7 +219,9 @@ export async function analyzeObject(
       .from("original-photos")
       .createSignedUrl(photo.original_url, 60);
     const gotSigned = !!signed?.signedUrl;
-    debugLogs.push(`[signedUrl photo=${photo.id.slice(0, 8)}] ok=${gotSigned} err=${signedErr?.message ?? "none"} original_url_len=${photo.original_url.length}`);
+    debugLogs.push(
+      `[signedUrl photo=${photo.id.slice(0, 8)}] ok=${gotSigned} err=${signedErr?.message ?? "none"} original_url_len=${photo.original_url.length}`,
+    );
     signedUrlMap.set(photo.id, signed?.signedUrl ?? photo.original_url);
   }
 
@@ -294,11 +293,7 @@ export async function analyzeObject(
     if (firstFeaturesText) updatePayload.features_text = firstFeaturesText;
 
     if (objectRow?.category === null) {
-      await supabase
-        .from("objects")
-        .update(updatePayload)
-        .eq("id", objectId)
-        .eq("user_id", userId);
+      await supabase.from("objects").update(updatePayload).eq("id", objectId).eq("user_id", userId);
     } else if (firstFeaturesText) {
       await supabase
         .from("objects")

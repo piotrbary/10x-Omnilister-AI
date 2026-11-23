@@ -31,20 +31,20 @@ type PhotoUIState =
 // ── constants ─────────────────────────────────────────────────────────────
 
 const DIMENSIONS: { key: keyof Omit<QualityScoreSnapshot, "overall" | "is_sales_ready">; label: string }[] = [
-  { key: "sharpness",       label: "Sharpness" },
-  { key: "lighting",        label: "Lighting" },
-  { key: "background",      label: "Background" },
+  { key: "sharpness", label: "Sharpness" },
+  { key: "lighting", label: "Lighting" },
+  { key: "background", label: "Background" },
   { key: "object_features", label: "Object Features" },
-  { key: "damage_defects",  label: "Damage & Defects" },
-  { key: "labels",          label: "Labels" },
-  { key: "angle_coverage",  label: "Angle & Coverage" },
+  { key: "damage_defects", label: "Damage & Defects" },
+  { key: "labels", label: "Labels" },
+  { key: "angle_coverage", label: "Angle & Coverage" },
   { key: "sales_readiness", label: "Sales Readiness" },
 ];
 
 const CATEGORY_LABELS: Record<ObjectCategory, string> = {
-  car:           "Car",
+  car: "Car",
   "real-estate": "Real Estate",
-  item:          "Item",
+  item: "Item",
 };
 
 // ── helpers ───────────────────────────────────────────────────────────────
@@ -56,9 +56,7 @@ function scoreColor(score: number): string {
 }
 
 function Spinner() {
-  return (
-    <span className="block size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-  );
+  return <span className="block size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />;
 }
 
 // ── ScoreGrid ─────────────────────────────────────────────────────────────
@@ -66,38 +64,38 @@ function Spinner() {
 function ScoreGrid({ snapshot }: { snapshot: QualityScoreSnapshot }) {
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-[320px] w-full text-sm">
+      <table className="w-full min-w-[320px] text-sm">
         <tbody>
           {DIMENSIONS.map(({ key, label }) => {
-            const val = snapshot[key] as number;
+            const val = snapshot[key];
             return (
               <tr key={key} className="border-t border-white/10">
-                <td className="py-1.5 pr-3 text-white/60 whitespace-nowrap">{label}</td>
-                <td className="py-1.5 w-full">
+                <td className="py-1.5 pr-3 whitespace-nowrap text-white/60">{label}</td>
+                <td className="w-full py-1.5">
                   <div className="flex items-center gap-2">
-                    <div className="flex-1 h-1.5 rounded-full bg-white/10">
+                    <div className="h-1.5 flex-1 rounded-full bg-white/10">
                       <div
                         className={`h-1.5 rounded-full ${scoreColor(val)}`}
                         style={{ width: `${(val / 10) * 100}%` }}
                       />
                     </div>
-                    <span className="w-6 text-right tabular-nums text-white/80">{val.toFixed(1)}</span>
+                    <span className="w-6 text-right text-white/80 tabular-nums">{val.toFixed(1)}</span>
                   </div>
                 </td>
               </tr>
             );
           })}
           <tr className="border-t-2 border-white/20">
-            <td className="py-2 pr-3 font-semibold text-white whitespace-nowrap">Overall</td>
+            <td className="py-2 pr-3 font-semibold whitespace-nowrap text-white">Overall</td>
             <td className="py-2">
               <div className="flex items-center gap-2">
-                <div className="flex-1 h-2 rounded-full bg-white/10">
+                <div className="h-2 flex-1 rounded-full bg-white/10">
                   <div
                     className={`h-2 rounded-full ${scoreColor(snapshot.overall)}`}
                     style={{ width: `${(snapshot.overall / 10) * 100}%` }}
                   />
                 </div>
-                <span className="w-6 text-right tabular-nums font-semibold text-white">
+                <span className="w-6 text-right font-semibold text-white tabular-nums">
                   {snapshot.overall.toFixed(2)}
                 </span>
               </div>
@@ -137,7 +135,7 @@ function PhotoRow({ photo, checked, state, onToggle, onRetry, onReanalyze }: Pho
   const imgSrc = photo.thumbnail_url ?? photo.original_url;
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-3 flex flex-col gap-3">
+    <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
       <div className="flex items-center gap-3">
         <input
           type="checkbox"
@@ -146,20 +144,15 @@ function PhotoRow({ photo, checked, state, onToggle, onRetry, onReanalyze }: Pho
           disabled={state.status === "loading"}
           className="size-4 rounded accent-emerald-500 disabled:opacity-50"
         />
-        <img
-          src={imgSrc}
-          alt=""
-          className="size-12 rounded-lg object-cover shrink-0"
-          loading="lazy"
-        />
-        <span className="text-xs text-white/40 truncate flex-1">{photo.id.slice(0, 8)}…</span>
+        <img src={imgSrc} alt="" className="size-12 shrink-0 rounded-lg object-cover" loading="lazy" />
+        <span className="flex-1 truncate text-xs text-white/40">{photo.id.slice(0, 8)}…</span>
 
         {state.status === "loading" && <Spinner />}
 
         {state.status === "success" && (
           <button
             onClick={onReanalyze}
-            className="text-xs text-white/40 hover:text-white/70 transition-colors shrink-0"
+            className="shrink-0 text-xs text-white/40 transition-colors hover:text-white/70"
           >
             Re-analyze
           </button>
@@ -173,7 +166,7 @@ function PhotoRow({ photo, checked, state, onToggle, onRetry, onReanalyze }: Pho
           <span>Analysis failed — {state.message}</span>
           <button
             onClick={onRetry}
-            className="ml-3 shrink-0 rounded-md bg-red-500/20 px-2 py-1 text-xs font-medium hover:bg-red-500/30 transition-colors"
+            className="ml-3 shrink-0 rounded-md bg-red-500/20 px-2 py-1 text-xs font-medium transition-colors hover:bg-red-500/30"
           >
             Retry
           </button>
@@ -197,9 +190,7 @@ export default function AnalysisSection({
     const init: Record<string, PhotoUIState> = {};
     for (const photo of photos) {
       const snap = initialScores[photo.id];
-      init[photo.id] = snap
-        ? { status: "success", snapshot: snap, scoreId: "" }
-        : { status: "idle" };
+      init[photo.id] = snap ? { status: "success", snapshot: snap, scoreId: "" } : { status: "idle" };
     }
     return init;
   });
@@ -447,9 +438,7 @@ export default function AnalysisSection({
         </button>
       </div>
 
-      {globalError && (
-        <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{globalError}</p>
-      )}
+      {globalError && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{globalError}</p>}
 
       {/* photo list */}
       <div className="flex flex-col gap-3">
@@ -459,9 +448,15 @@ export default function AnalysisSection({
             photo={photo}
             checked={checkedIds.has(photo.id)}
             state={photoStates[photo.id] ?? { status: "idle" }}
-            onToggle={() => togglePhoto(photo.id)}
-            onRetry={() => handleRetry(photo.id)}
-            onReanalyze={() => markReanalyze(photo.id)}
+            onToggle={() => {
+              togglePhoto(photo.id);
+            }}
+            onRetry={() => {
+              handleRetry(photo.id);
+            }}
+            onReanalyze={() => {
+              markReanalyze(photo.id);
+            }}
           />
         ))}
       </div>
@@ -477,9 +472,11 @@ export default function AnalysisSection({
                 value={category ?? ""}
                 onChange={(e) => void handleCategoryChange(e.target.value as ObjectCategory)}
                 disabled={isSavingCategory}
-                className="rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
+                className="rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:opacity-50"
               >
-                <option value="" disabled>Select category</option>
+                <option value="" disabled>
+                  Select category
+                </option>
                 {scoringConfig.categories.map((cat) => (
                   <option key={cat} value={cat} className="bg-neutral-800">
                     {CATEGORY_LABELS[cat]}
@@ -496,9 +493,11 @@ export default function AnalysisSection({
             <label className="text-sm font-medium text-white/60">Detected features</label>
             <textarea
               value={featuresText}
-              onChange={(e) => setFeaturesText(e.target.value)}
+              onChange={(e) => {
+                setFeaturesText(e.target.value);
+              }}
               rows={3}
-              className="rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+              className="resize-none rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/30 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
               placeholder="AI-generated description of the object's features…"
             />
             <div className="flex items-center gap-3">
@@ -508,7 +507,10 @@ export default function AnalysisSection({
                 className="rounded-lg bg-white/10 px-3 py-1.5 text-sm text-white transition-colors hover:bg-white/20 disabled:opacity-50"
               >
                 {isSavingFeatures ? (
-                  <span className="flex items-center gap-2"><Spinner />Saving…</span>
+                  <span className="flex items-center gap-2">
+                    <Spinner />
+                    Saving…
+                  </span>
                 ) : (
                   "Save"
                 )}
@@ -522,7 +524,7 @@ export default function AnalysisSection({
       {/* Debug log panel */}
       {debugLogs.length > 0 && (
         <details className="rounded-xl border border-white/10 bg-black/20">
-          <summary className="cursor-pointer px-4 py-2 text-xs text-white/40 hover:text-white/60 select-none">
+          <summary className="cursor-pointer px-4 py-2 text-xs text-white/40 select-none hover:text-white/60">
             Debug logs ({debugLogs.length} lines)
           </summary>
           <textarea

@@ -40,3 +40,8 @@ pnpm-debug.log*
 
 # claude code local settings (machine-specific permissions)
 .claude/settings.local.json
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/

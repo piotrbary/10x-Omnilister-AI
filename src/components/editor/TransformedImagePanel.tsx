@@ -98,7 +98,7 @@ export default function TransformedImagePanel({
           }}
         >
           <img
-            src={resultUrl!}
+            src={resultUrl}
             alt="Wynik transformacji"
             style={{ flex: 1, width: "100%", objectFit: "contain", minHeight: 0 }}
           />
@@ -149,11 +149,7 @@ export default function TransformedImagePanel({
               </span>
             </div>
             <div style={{ flex: 1, position: "relative", minWidth: 0 }}>
-              <img
-                src={resultUrl!}
-                alt="Po"
-                style={{ width: "100%", height: "100%", objectFit: "contain" }}
-              />
+              <img src={resultUrl} alt="Po" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
               <span
                 style={{
                   position: "absolute",

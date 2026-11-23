@@ -25,7 +25,7 @@ export default function ScoreBreakdown({ snapshot }: ScoreBreakdownProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", maxWidth: "360px" }}>
       {DIMENSIONS.map(({ key, label }) => {
-        const val = snapshot[key] as number;
+        const val = snapshot[key];
         const { fill, text } = scoreBarColor(val);
         return (
           <div

@@ -1,3 +1,5 @@
+// CONTRACT (paid): real OpenRouter call. Excluded from `npm test`; run with
+// `npm run test:contract` (workflow .github/workflows/contract.yml).
 import { describe, it, expect } from "vitest";
 import { scorePhoto } from "@/lib/quality-scoring";
 import { aiConfig, scoringConfig } from "@/lib/config";

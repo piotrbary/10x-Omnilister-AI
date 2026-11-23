@@ -32,9 +32,7 @@ export const GET: APIRoute = async (context) => {
   // RLS guarantees user_id filter; we add it explicitly per lessons.md
   const { data, error } = await supabase
     .from("transformations")
-    .select(
-      "id, photo_id, status, result_url, score_before, score_after, error_message, retry_count",
-    )
+    .select("id, photo_id, status, result_url, score_before, score_after, error_message, retry_count")
     .in("id", ids)
     .eq("user_id", user.id);
 

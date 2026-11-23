@@ -94,9 +94,7 @@ async function processJob(
 
       if (fullUploadErr) throw new Error(`Full upload failed: ${fullUploadErr.message}`);
 
-      const { data: signedFull } = await supabase.storage
-        .from("transformed-photos")
-        .createSignedUrl(fullPath, 86400);
+      const { data: signedFull } = await supabase.storage.from("transformed-photos").createSignedUrl(fullPath, 86400);
 
       const resultUrl = signedFull?.signedUrl ?? "";
       const resultFileSizeBytes = fullBuffer.byteLength;
@@ -124,7 +122,10 @@ async function processJob(
 
       await supabase
         .from("transformations")
-        .update({ score_after: scoreAfter as unknown as import("../types/database.generated").Json, updated_at: new Date().toISOString() })
+        .update({
+          score_after: scoreAfter as unknown as import("../types/database.generated").Json,
+          updated_at: new Date().toISOString(),
+        })
         .eq("id", job.id)
         .eq("user_id", job.user_id);
 

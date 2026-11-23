@@ -106,9 +106,7 @@ export default function OriginalImagePanel({
             }}
           />
           {disabled ? (
-            <p style={{ fontSize: "13px", color: "var(--dt-color-steel, #9ca3af)", margin: 0 }}>
-              Tworzenie obiektu…
-            </p>
+            <p style={{ fontSize: "13px", color: "var(--dt-color-steel, #9ca3af)", margin: 0 }}>Tworzenie obiektu…</p>
           ) : (
             <div style={{ textAlign: "center" }}>
               <p
@@ -187,7 +185,9 @@ export default function OriginalImagePanel({
                 }}
               >
                 <div
-                  onClick={() => onSelectIndex(i)}
+                  onClick={() => {
+                    onSelectIndex(i);
+                  }}
                   style={{
                     width: "40px",
                     height: "40px",
@@ -339,7 +339,9 @@ export default function OriginalImagePanel({
       {/* Lightbox */}
       {lightboxUrl !== null && (
         <div
-          onClick={() => setLightboxUrl(null)}
+          onClick={() => {
+            setLightboxUrl(null);
+          }}
           style={{
             position: "fixed",
             inset: 0,
@@ -355,10 +357,14 @@ export default function OriginalImagePanel({
             src={lightboxUrl}
             alt="Podgląd zdjęcia"
             style={{ maxWidth: "90vw", maxHeight: "90vh", objectFit: "contain" }}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
           />
           <button
-            onClick={() => setLightboxUrl(null)}
+            onClick={() => {
+              setLightboxUrl(null);
+            }}
             style={{
               position: "absolute",
               top: "20px",

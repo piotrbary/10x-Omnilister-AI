@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase";
 import type { PhotoRecord } from "@/types/objects";
-import { withSignedOriginals } from "@/lib/photo-urls";
+import { withDisplayUrls } from "@/lib/photo-urls";
 
 function toPhotoRecord(row: {
   id: string;
@@ -56,7 +56,7 @@ export const GET: APIRoute = async (context) => {
     return new Response(JSON.stringify({ error: error.message }), { status: 500 });
   }
 
-  const photos = await withSignedOriginals(supabase, data.map(toPhotoRecord));
+  const photos = withDisplayUrls(data.map(toPhotoRecord));
   return new Response(JSON.stringify({ photos }), { status: 200 });
 };
 
@@ -133,6 +133,6 @@ export const POST: APIRoute = async (context) => {
     return new Response(JSON.stringify({ error: insertError.message }), { status: 500 });
   }
 
-  const [photo] = await withSignedOriginals(supabase, [toPhotoRecord(photoData)]);
+  const [photo] = withDisplayUrls([toPhotoRecord(photoData)]);
   return new Response(JSON.stringify({ photo }), { status: 201 });
 };

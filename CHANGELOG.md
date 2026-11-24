@@ -5,6 +5,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Photos loaded about 10× slower after 1.1.0: every page load produced new signed URLs,
+  so the browser downloaded every original again. Originals are now served at a stable
+  URL (`/api/photos/[id]/original`) with an ownership check and a private 7-day browser
+  cache; pages no longer sign URLs while rendering.
+
 ## [1.1.0] — 2026-11-24
 
 Closes the two known gaps listed for v1.0.0 (`security-notes.md` §9). Migration

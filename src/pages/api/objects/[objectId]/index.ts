@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase";
-import { withSignedOriginals } from "@/lib/photo-urls";
+import { withDisplayUrls } from "@/lib/photo-urls";
 import type { ObjectRecord, PhotoRecord } from "@/types/objects";
 
 const PatchObjectSchema = z.object({
@@ -82,7 +82,7 @@ export const GET: APIRoute = async (context) => {
   return new Response(
     JSON.stringify({
       object: toObjectRecord(objectData),
-      photos: await withSignedOriginals(supabase, photosData.map(toPhotoRecord)),
+      photos: withDisplayUrls(photosData.map(toPhotoRecord)),
     }),
     { status: 200 },
   );

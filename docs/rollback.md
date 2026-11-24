@@ -1,8 +1,7 @@
 # Rollback runbook
 
 Production: https://omnilister-ai.peter-be-cloud.workers.dev (Cloudflare Worker `omnilister-ai`)
-
-- Supabase project `kpplmltwctkfwrdtllez`.
+and Supabase project `kpplmltwctkfwrdtllez`.
 
 Every merge to `main` deploys a new Worker version (`deploy.yml`). Code and database roll
 back separately: **a Worker rollback never touches the database.**

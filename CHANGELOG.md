@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-11-24
+
+Omnilister Design System v1.0: the app's own design language, documented, enforced and
+applied to every screen.
+
 ### Design system
 
 - **Omnilister Design System (ODS) v1.0** replaces the copied Notion reference: `Design.md`
@@ -19,6 +24,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   object details, transformation, auth helpers) now use the same light system.
 - Living style guide at `/design-system` (+ E2E test); WCAG 2.2 AA contrast test computed
   from the token values; `npm run lint:design` guard in CI.
+- Shared Dialog: Escape closes the report and moderation dialogs, and the first field gets
+  focus. Editor photo thumbnails load lazily.
 
 ## [1.2.0] — 2026-11-24
 
@@ -142,7 +149,8 @@ First release. Production: https://omnilister-ai.peter-be-cloud.workers.dev
 - Storage path validation against IDOR on photo upload.
 - Known gaps for the next releases are listed in `security-notes.md` §9.
 
-[Unreleased]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.0.0...v1.1.0

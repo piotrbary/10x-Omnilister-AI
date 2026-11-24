@@ -69,6 +69,8 @@ jobs:
         run: |
           sudo apt-get install -y -qq postgresql-client >/dev/null
           psql "$DB_URL" -tAc "select 'login ok as ' || current_user"
+      - name: Remote migration names (read-only)
+        run: psql "$DB_URL" -c "select version, name from supabase_migrations.schema_migrations order by version"
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:

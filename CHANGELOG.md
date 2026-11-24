@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-11-24
+
+Closes the two known gaps listed for v1.0.0 (`security-notes.md` §9). Migration
+`20261124000001_private_original_photos.sql`; see `docs/rollback.md` before rolling the
+Worker back past this release.
+
 ### Security
 
 - Rate limiting with the Workers Rate Limiting binding: sign-in/sign-up 10/min and guest AI
@@ -12,6 +18,14 @@ versions follow [Semantic Versioning](https://semver.org/).
   `Retry-After`.
 - The `original-photos` bucket is private again; pages and APIs return signed URLs (1 h for
   display, 5 min for AI providers). New uploads store the storage path.
+- A rate-limited HTML form sign-in / sign-up goes back to its form with a message (303)
+  instead of a raw JSON page. IP limits are skipped when there is no real client IP
+  (local Workers runtime), so local runs and E2E are not throttled.
+
+### Fixed
+
+- Photo quality scoring signed the full stored URL as if it were a storage path; it now
+  signs the real path in one batch request.
 
 ## [1.0.0] — 2026-11-24
 
@@ -72,5 +86,6 @@ First release. Production: https://omnilister-ai.peter-be-cloud.workers.dev
 - Storage path validation against IDOR on photo upload.
 - Known gaps for the next releases are listed in `security-notes.md` §9.
 
-[Unreleased]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/piotrbary/10x-Omnilister-AI/releases/tag/v1.0.0

@@ -1,4 +1,5 @@
 import type { QualityScoreSnapshot } from "@/types/transformations";
+import { Badge } from "@/components/ui/badge";
 
 const DIMENSIONS: { key: keyof Omit<QualityScoreSnapshot, "overall" | "is_sales_ready">; label: string }[] = [
   { key: "sharpness", label: "Ostrość" },
@@ -12,79 +13,42 @@ const DIMENSIONS: { key: keyof Omit<QualityScoreSnapshot, "overall" | "is_sales_
 ];
 
 function scoreColor(val: number): string {
-  if (val >= 7) return "#10b981";
-  if (val >= 4) return "#d97706";
-  return "#dc2626";
+  if (val >= 7) return "text-ds-success";
+  if (val >= 4) return "text-ds-warning";
+  return "text-ds-danger";
 }
 
 function ScoreSection({ title, snapshot }: { title: string; snapshot: QualityScoreSnapshot | null }) {
   return (
-    <div style={{ padding: "14px 12px" }}>
-      <p
-        style={{
-          fontSize: "10px",
-          fontWeight: 700,
-          textTransform: "uppercase",
-          letterSpacing: "0.07em",
-          color: "var(--dt-color-steel)",
-          margin: "0 0 8px 0",
-        }}
-      >
-        {title}
-      </p>
+    <div className="px-3 py-3.5">
+      <p className="text-ds-subtle mt-0 mb-2 text-[10px] font-bold tracking-[0.07em] uppercase">{title}</p>
 
       {snapshot !== null ? (
         <>
-          <div style={{ display: "flex", alignItems: "baseline", gap: "6px", marginBottom: "10px" }}>
-            <span style={{ fontSize: "22px", fontWeight: 700, color: "var(--dt-color-ink)", lineHeight: 1 }}>
-              {snapshot.overall.toFixed(1)}
-            </span>
-            <span
-              style={{
-                fontSize: "9px",
-                fontWeight: 600,
-                padding: "2px 5px",
-                borderRadius: "99px",
-                backgroundColor: snapshot.is_sales_ready ? "var(--dt-color-tint-mint)" : "var(--dt-color-tint-yellow)",
-                color: snapshot.is_sales_ready ? "#10b981" : "#d97706",
-              }}
+          <div className="mb-2.5 flex items-baseline gap-1.5">
+            <span className="text-ds-ink text-[22px] leading-none font-bold">{snapshot.overall.toFixed(1)}</span>
+            <Badge
+              tone={snapshot.is_sales_ready ? "success" : "warning"}
+              className="px-1.5 py-0.5 text-[10px] font-semibold"
             >
               {snapshot.is_sales_ready ? "Gotowe" : "Popraw"}
-            </span>
+            </Badge>
           </div>
 
           <div>
             {DIMENSIONS.map(({ key, label }) => {
               const val = snapshot[key];
               return (
-                <div
-                  key={key}
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    padding: "3px 0",
-                    borderTop: "1px solid var(--dt-color-hairline)",
-                  }}
-                >
-                  <span style={{ fontSize: "11px", color: "var(--dt-color-slate)" }}>{label}</span>
-                  <span
-                    style={{
-                      fontSize: "11px",
-                      fontWeight: 600,
-                      color: scoreColor(val),
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    {val.toFixed(1)}
-                  </span>
+                <div key={key} className="border-ds-border flex items-center justify-between border-t py-[3px]">
+                  <span className="text-ds-muted text-[11px]">{label}</span>
+                  <span className={`text-[11px] font-semibold tabular-nums ${scoreColor(val)}`}>{val.toFixed(1)}</span>
                 </div>
               );
             })}
           </div>
         </>
       ) : (
-        <p style={{ fontSize: "11px", color: "var(--dt-color-muted)", margin: 0 }}>Brak danych</p>
+        <p className="text-ds-subtle m-0 text-[11px]">Brak danych</p>
       )}
     </div>
   );
@@ -97,15 +61,9 @@ interface ScoreSidebarProps {
 
 export default function ScoreSidebar({ scoreBefore, scoreAfter }: ScoreSidebarProps) {
   return (
-    <div
-      className="editor-panel"
-      style={{
-        backgroundColor: "var(--dt-color-canvas)",
-        borderRight: "1px solid var(--dt-color-hairline)",
-      }}
-    >
+    <div className="editor-panel border-ds-border bg-ds-canvas border-r">
       <ScoreSection title="Ocena przed" snapshot={scoreBefore} />
-      <div style={{ height: "1px", backgroundColor: "var(--dt-color-hairline)" }} />
+      <div className="bg-ds-border h-px" />
       <ScoreSection title="Ocena po" snapshot={scoreAfter} />
     </div>
   );

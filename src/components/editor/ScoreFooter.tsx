@@ -1,4 +1,5 @@
 import type { QualityScoreSnapshot } from "@/types/transformations";
+import { Badge } from "@/components/ui/badge";
 import ScoreBreakdown from "./ScoreBreakdown";
 
 interface ScoreFooterProps {
@@ -8,45 +9,24 @@ interface ScoreFooterProps {
 
 function ScoreColumn({ label, snapshot }: { label: string; snapshot: QualityScoreSnapshot | null }) {
   return (
-    <div style={{ flex: 1, padding: "16px 20px" }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: "8px", marginBottom: "12px" }}>
-        <span
-          style={{
-            fontSize: "13px",
-            fontWeight: 600,
-            color: "var(--dt-color-steel)",
-            textTransform: "uppercase",
-            letterSpacing: "0.05em",
-          }}
-        >
-          {label}
-        </span>
+    <div className="flex-1 px-5 py-4">
+      <div className="mb-3 flex items-baseline gap-2">
+        <span className="text-ds-subtle text-[13px] font-semibold tracking-[0.05em] uppercase">{label}</span>
         {snapshot !== null ? (
           <>
-            <span style={{ fontSize: "28px", fontWeight: 700, color: "var(--dt-color-ink)", lineHeight: 1 }}>
-              {snapshot.overall.toFixed(1)}
-            </span>
-            <span
-              style={{
-                fontSize: "11px",
-                fontWeight: 600,
-                padding: "2px 8px",
-                borderRadius: "var(--dt-radius-full)",
-                backgroundColor: snapshot.is_sales_ready ? "var(--dt-color-tint-mint)" : "var(--dt-color-tint-yellow)",
-                color: snapshot.is_sales_ready ? "#10b981" : "#d97706",
-              }}
-            >
+            <span className="text-ds-ink text-[28px] leading-none font-bold">{snapshot.overall.toFixed(1)}</span>
+            <Badge tone={snapshot.is_sales_ready ? "success" : "warning"} className="text-[11px] font-semibold">
               {snapshot.is_sales_ready ? "Gotowe do sprzedaży" : "Wymaga poprawy"}
-            </span>
+            </Badge>
           </>
         ) : (
-          <span style={{ fontSize: "28px", fontWeight: 700, color: "var(--dt-color-muted)", lineHeight: 1 }}>—</span>
+          <span className="text-ds-disabled text-[28px] leading-none font-bold">—</span>
         )}
       </div>
       {snapshot !== null ? (
         <ScoreBreakdown snapshot={snapshot} />
       ) : (
-        <p style={{ fontSize: "13px", color: "var(--dt-color-muted)", margin: 0 }}>Brak danych</p>
+        <p className="text-ds-subtle m-0 text-[13px]">Brak danych</p>
       )}
     </div>
   );
@@ -54,18 +34,9 @@ function ScoreColumn({ label, snapshot }: { label: string; snapshot: QualityScor
 
 export default function ScoreFooter({ scoreBefore, scoreAfter }: ScoreFooterProps) {
   return (
-    <div
-      className="sticky bottom-0"
-      style={{
-        backgroundColor: "var(--dt-color-canvas)",
-        borderTop: "1px solid var(--dt-color-hairline)",
-        display: "flex",
-        maxHeight: "240px",
-        overflowY: "auto",
-      }}
-    >
+    <div className="border-ds-border bg-ds-canvas sticky bottom-0 flex max-h-60 overflow-y-auto border-t">
       <ScoreColumn label="Ocena przed" snapshot={scoreBefore} />
-      <div style={{ width: "1px", backgroundColor: "var(--dt-color-hairline)", flexShrink: 0 }} />
+      <div className="bg-ds-border w-px shrink-0" />
       <ScoreColumn label="Ocena po" snapshot={scoreAfter} />
     </div>
   );

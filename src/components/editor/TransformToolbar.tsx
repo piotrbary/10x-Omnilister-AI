@@ -3,6 +3,9 @@ import { BookmarkCheck } from "lucide-react";
 import { PRESET_STYLES } from "@/lib/transformation-styles";
 import { TRANSFORMATION_MODELS } from "@/lib/config";
 import type { ObjectCategory } from "@/lib/config";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Select, Textarea } from "@/components/ui/field";
 
 const CATEGORY_OPTIONS: { value: ObjectCategory; label: string }[] = [
   { value: "car", label: "Samochód" },
@@ -73,63 +76,36 @@ const TransformToolbar = forwardRef<ToolbarHandle, TransformToolbarProps>(functi
     onTransform(selectedPreset.key, instructions !== selectedPreset.basePrompt ? instructions : undefined);
   }
 
-  const divider = (
-    <div
-      style={{
-        width: "1px",
-        height: "20px",
-        backgroundColor: "rgba(255,255,255,0.1)",
-        flexShrink: 0,
-      }}
-    />
-  );
+  const divider = <div className="bg-ds-border h-5 w-px shrink-0" />;
+
+  const toolbarSelectClass = "h-8 w-auto shrink-0 cursor-pointer px-2.5 py-1 text-xs";
+  const quietButtonClass =
+    "flex shrink-0 cursor-pointer items-center rounded-[var(--dt-radius-sm)] border border-ds-border-strong px-2.5 py-[5px] text-xs whitespace-nowrap text-ds-muted transition-colors hover:bg-ds-surface hover:text-ds-ink focus-visible:shadow-ds-focus";
 
   return (
     <div>
       <div className="editor-toolbar-top">
         {/* Object name */}
-        <span
-          title={objectName}
-          style={{
-            fontSize: "13px",
-            fontWeight: 600,
-            color: "rgba(255,255,255,0.8)",
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-            maxWidth: "160px",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
+        <span title={objectName} className="text-ds-ink max-w-40 shrink-0 truncate text-[13px] font-semibold">
           {objectName}
         </span>
 
         {divider}
 
         {/* Category selector */}
-        <select
+        <Select
           value={category}
           onChange={(e) => {
             onCategoryChange(e.target.value as ObjectCategory);
           }}
-          style={{
-            flexShrink: 0,
-            padding: "5px 10px",
-            borderRadius: "6px",
-            border: "1px solid rgba(255,255,255,0.15)",
-            backgroundColor: "rgba(255,255,255,0.08)",
-            color: "#fff",
-            fontSize: "12px",
-            cursor: "pointer",
-            outline: "none",
-          }}
+          className={toolbarSelectClass}
         >
           {CATEGORY_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value} style={{ backgroundColor: "#1a1a2e" }}>
+            <option key={opt.value} value={opt.value}>
               {opt.label}
             </option>
           ))}
-        </select>
+        </Select>
 
         {divider}
 
@@ -141,19 +117,12 @@ const TransformToolbar = forwardRef<ToolbarHandle, TransformToolbarProps>(functi
               handlePresetClick(p.key, p.basePrompt);
             }}
             title={p.description}
-            style={{
-              padding: "5px 12px",
-              borderRadius: "6px",
-              border: "1px solid",
-              borderColor: selectedStyleKey === p.key ? "rgba(139,92,246,0.6)" : "rgba(255,255,255,0.12)",
-              backgroundColor: selectedStyleKey === p.key ? "rgba(139,92,246,0.2)" : "rgba(255,255,255,0.06)",
-              color: selectedStyleKey === p.key ? "#c4b5fd" : "rgba(255,255,255,0.7)",
-              fontSize: "12px",
-              fontWeight: 500,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-            }}
+            className={cn(
+              "focus-visible:shadow-ds-focus shrink-0 cursor-pointer rounded-[var(--dt-radius-sm)] border px-3 py-[5px] text-xs font-medium whitespace-nowrap transition-colors",
+              selectedStyleKey === p.key
+                ? "border-ds-primary/60 bg-ds-primary-soft text-ds-primary"
+                : "border-ds-border-strong bg-ds-canvas text-ds-text hover:bg-ds-surface hover:text-ds-ink",
+            )}
           >
             {p.label}
           </button>
@@ -164,171 +133,81 @@ const TransformToolbar = forwardRef<ToolbarHandle, TransformToolbarProps>(functi
           onClick={() => {
             setShowInstructions(!showInstructions);
           }}
-          style={{
-            padding: "5px 10px",
-            borderRadius: "6px",
-            border: "1px solid rgba(255,255,255,0.12)",
-            backgroundColor: showInstructions ? "rgba(255,255,255,0.1)" : "transparent",
-            color: "rgba(255,255,255,0.5)",
-            fontSize: "12px",
-            cursor: "pointer",
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-          }}
+          className={cn(quietButtonClass, showInstructions && "bg-ds-surface text-ds-ink")}
         >
           + Prompt
         </button>
 
         {/* Saved prompts drawer */}
-        <button
-          onClick={onOpenPrompts}
-          title="Moje style i prompty"
-          style={{
-            padding: "5px 8px",
-            borderRadius: "6px",
-            border: "1px solid rgba(255,255,255,0.12)",
-            backgroundColor: "transparent",
-            color: "rgba(255,255,255,0.45)",
-            fontSize: "12px",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            flexShrink: 0,
-          }}
-        >
+        <button onClick={onOpenPrompts} title="Moje style i prompty" className={cn(quietButtonClass, "px-2")}>
           <BookmarkCheck size={14} />
         </button>
 
         {divider}
 
         {/* Model selector */}
-        <select
+        <Select
           value={selectedModel}
           onChange={(e) => {
             onModelChange(e.target.value);
           }}
           title="Model AI do transformacji"
-          style={{
-            flexShrink: 0,
-            padding: "5px 10px",
-            borderRadius: "6px",
-            border: "1px solid rgba(255,255,255,0.15)",
-            backgroundColor: "rgba(255,255,255,0.08)",
-            color: "#fff",
-            fontSize: "12px",
-            cursor: "pointer",
-            outline: "none",
-          }}
+          className={toolbarSelectClass}
         >
-          <optgroup label="Generują obraz bezpośrednio" style={{ backgroundColor: "#1a1a2e" }}>
+          <optgroup label="Generują obraz bezpośrednio">
             {TRANSFORMATION_MODELS.filter((m) => m.supportsImageOutput).map((m) => (
-              <option key={m.id} value={m.id} style={{ backgroundColor: "#1a1a2e" }}>
+              <option key={m.id} value={m.id}>
                 {m.label}
               </option>
             ))}
           </optgroup>
-          <optgroup label="Ulepszają prompt → Gemini generuje (2-step)" style={{ backgroundColor: "#1a1a2e" }}>
+          <optgroup label="Ulepszają prompt → Gemini generuje (2-step)">
             {TRANSFORMATION_MODELS.filter((m) => !m.supportsImageOutput).map((m) => (
-              <option key={m.id} value={m.id} style={{ backgroundColor: "#1a1a2e" }}>
+              <option key={m.id} value={m.id}>
                 {m.label}
               </option>
             ))}
           </optgroup>
-        </select>
+        </Select>
 
         {/* Spacer */}
-        <div style={{ flex: 1, minWidth: "8px" }} />
+        <div className="min-w-2 flex-1" />
 
         {/* Transform button */}
-        <button
+        <Button
+          size="sm"
           onClick={handleTransform}
           disabled={!selectedPreset || isTransforming}
           title={!selectedPreset ? "Wybierz styl transformacji" : undefined}
-          style={{
-            padding: "6px 16px",
-            borderRadius: "6px",
-            backgroundColor: !selectedPreset || isTransforming ? "rgba(124,58,237,0.25)" : "#7c3aed",
-            color: !selectedPreset || isTransforming ? "rgba(255,255,255,0.3)" : "#fff",
-            border: "none",
-            fontSize: "13px",
-            fontWeight: 600,
-            cursor: !selectedPreset || isTransforming ? "not-allowed" : "pointer",
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-          }}
+          className="font-semibold"
         >
           {isTransforming ? "Transformuję…" : "▶ Zastosuj"}
-        </button>
+        </Button>
 
         {/* Save object button */}
         {isSaveable && (
-          <button
-            onClick={onSave}
-            style={{
-              padding: "6px 14px",
-              borderRadius: "6px",
-              backgroundColor: "#10b981",
-              color: "#fff",
-              border: "none",
-              fontSize: "13px",
-              fontWeight: 600,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-            }}
-          >
+          <Button size="sm" variant="success" onClick={onSave} className="font-semibold">
             Zapisz
-          </button>
+          </Button>
         )}
       </div>
 
       {/* Expandable prompt editor */}
       {showInstructions && (
-        <div
-          style={{
-            padding: "8px 20px 10px",
-            backgroundColor: "var(--dt-color-brand-navy)",
-            borderBottom: "1px solid rgba(255,255,255,0.08)",
-            display: "flex",
-            gap: "8px",
-            alignItems: "flex-start",
-          }}
-        >
-          <textarea
+        <div className="border-ds-border bg-ds-surface flex items-start gap-2 border-b px-5 pt-2 pb-2.5">
+          <Textarea
             value={instructions}
             onChange={(e) => {
               setInstructions(e.target.value);
             }}
             placeholder="Zmodyfikuj prompt lub dodaj własne instrukcje do stylu…"
             rows={2}
-            style={{
-              flex: 1,
-              resize: "none",
-              borderRadius: "6px",
-              border: "1px solid rgba(255,255,255,0.12)",
-              backgroundColor: "rgba(255,255,255,0.05)",
-              color: "#fff",
-              fontSize: "13px",
-              padding: "8px 12px",
-              outline: "none",
-              boxSizing: "border-box",
-            }}
+            className="min-h-0 flex-1 resize-none text-[13px]"
           />
           <button
             onClick={onOpenPrompts}
             title="Zapisz lub wczytaj styl"
-            style={{
-              padding: "6px 10px",
-              borderRadius: "6px",
-              border: "1px solid rgba(255,255,255,0.15)",
-              backgroundColor: "rgba(255,255,255,0.06)",
-              color: "rgba(255,255,255,0.5)",
-              fontSize: "12px",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-              alignSelf: "stretch",
-            }}
+            className={cn(quietButtonClass, "bg-ds-canvas self-stretch py-1.5")}
           >
             Style →
           </button>

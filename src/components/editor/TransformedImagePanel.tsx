@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 interface TransformedImagePanelProps {
   resultUrl: string | null;
   originalUrl: string | null;
@@ -26,82 +28,26 @@ export default function TransformedImagePanel({
   const hasResult = !isTransforming && error === null && resultUrl !== null;
 
   return (
-    <div
-      className="editor-panel"
-      style={{
-        backgroundColor: "var(--dt-color-canvas)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "16px",
-        position: "relative",
-      }}
-    >
+    <div className="editor-panel bg-ds-canvas relative flex flex-col items-center justify-center p-4">
       {/* Transforming spinner */}
       {isTransforming && (
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: "var(--dt-color-canvas)",
-            gap: "16px",
-            zIndex: 10,
-          }}
-        >
-          <div
-            style={{
-              width: "40px",
-              height: "40px",
-              borderRadius: "50%",
-              border: "3px solid var(--dt-color-hairline)",
-              borderTopColor: "var(--dt-color-primary)",
-              animation: "spin 0.8s linear infinite",
-            }}
-          />
-          <p style={{ fontSize: "14px", color: "var(--dt-color-slate)" }}>Przetwarzanie…</p>
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        <div className="bg-ds-canvas absolute inset-0 z-10 flex flex-col items-center justify-center gap-4">
+          <div className="border-ds-border border-t-ds-primary size-10 animate-spin rounded-full border-[3px] [animation-duration:0.8s]" />
+          <p className="text-ds-muted text-sm">Przetwarzanie…</p>
         </div>
       )}
 
       {/* Error */}
       {!isTransforming && error !== null && (
-        <div
-          style={{
-            padding: "24px",
-            borderRadius: "var(--dt-radius-lg)",
-            backgroundColor: "#fee2e2",
-            border: "1px solid #fca5a5",
-            textAlign: "center",
-            maxWidth: "320px",
-          }}
-        >
-          <p style={{ fontSize: "14px", color: "#dc2626", marginBottom: "12px" }}>
-            Transformacja nie powiodła się. Spróbuj ponownie.
-          </p>
+        <div className="border-ds-danger/30 bg-ds-danger-soft max-w-xs rounded-[var(--dt-radius-lg)] border p-6 text-center">
+          <p className="text-ds-danger mb-3 text-sm">Transformacja nie powiodła się. Spróbuj ponownie.</p>
         </div>
       )}
 
       {/* Result: after mode */}
       {hasResult && previewMode === "after" && (
-        <div
-          style={{
-            width: "100%",
-            height: "100%",
-            display: "flex",
-            flexDirection: "column",
-            gap: "8px",
-          }}
-        >
-          <img
-            src={resultUrl}
-            alt="Wynik transformacji"
-            style={{ flex: 1, width: "100%", objectFit: "contain", minHeight: 0 }}
-          />
+        <div className="flex size-full flex-col gap-2">
+          <img src={resultUrl} alt="Wynik transformacji" className="min-h-0 w-full flex-1 object-contain" />
           <ResultActions
             currentJobId={currentJobId}
             resultSaved={resultSaved}
@@ -115,57 +61,15 @@ export default function TransformedImagePanel({
 
       {/* Result: before-after mode */}
       {hasResult && previewMode === "before-after" && (
-        <div
-          style={{
-            width: "100%",
-            height: "100%",
-            display: "flex",
-            flexDirection: "column",
-            gap: "8px",
-          }}
-        >
-          <div style={{ display: "flex", gap: "8px", flex: 1, minHeight: 0 }}>
-            <div style={{ flex: 1, position: "relative", minWidth: 0 }}>
-              <img
-                src={originalUrl ?? ""}
-                alt="Przed"
-                style={{ width: "100%", height: "100%", objectFit: "contain" }}
-              />
-              <span
-                style={{
-                  position: "absolute",
-                  top: "6px",
-                  left: "6px",
-                  fontSize: "10px",
-                  fontWeight: 700,
-                  color: "rgba(255,255,255,0.7)",
-                  backgroundColor: "rgba(0,0,0,0.45)",
-                  padding: "2px 6px",
-                  borderRadius: "4px",
-                  letterSpacing: "0.05em",
-                }}
-              >
-                PRZED
-              </span>
+        <div className="flex size-full flex-col gap-2">
+          <div className="flex min-h-0 flex-1 gap-2">
+            <div className="relative min-w-0 flex-1">
+              <img src={originalUrl ?? ""} alt="Przed" className="size-full object-contain" />
+              <span className={compareTagClass}>PRZED</span>
             </div>
-            <div style={{ flex: 1, position: "relative", minWidth: 0 }}>
-              <img src={resultUrl} alt="Po" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-              <span
-                style={{
-                  position: "absolute",
-                  top: "6px",
-                  left: "6px",
-                  fontSize: "10px",
-                  fontWeight: 700,
-                  color: "rgba(255,255,255,0.7)",
-                  backgroundColor: "rgba(0,0,0,0.45)",
-                  padding: "2px 6px",
-                  borderRadius: "4px",
-                  letterSpacing: "0.05em",
-                }}
-              >
-                PO
-              </span>
+            <div className="relative min-w-0 flex-1">
+              <img src={resultUrl} alt="Po" className="size-full object-contain" />
+              <span className={compareTagClass}>PO</span>
             </div>
           </div>
           <ResultActions
@@ -181,13 +85,14 @@ export default function TransformedImagePanel({
 
       {/* Empty state */}
       {!isTransforming && error === null && resultUrl === null && (
-        <p style={{ fontSize: "14px", color: "var(--dt-color-steel)", textAlign: "center" }}>
-          Wybierz styl i kliknij Zastosuj
-        </p>
+        <p className="text-ds-subtle text-center text-sm">Wybierz styl i kliknij Zastosuj</p>
       )}
     </div>
   );
 }
+
+const compareTagClass =
+  "absolute top-1.5 left-1.5 rounded-[4px] bg-ds-night/75 px-1.5 py-0.5 text-[10px] font-bold tracking-[0.05em] text-ds-on-night";
 
 interface ResultActionsProps {
   currentJobId: string | null;
@@ -207,68 +112,28 @@ function ResultActions({
   compareLabel,
 }: ResultActionsProps) {
   return (
-    <div style={{ display: "flex", gap: "6px", justifyContent: "flex-end", flexShrink: 0 }}>
-      <button
-        onClick={onTogglePreview}
-        style={{
-          padding: "5px 10px",
-          borderRadius: "var(--dt-radius-md)",
-          border: "1px solid var(--dt-color-hairline)",
-          backgroundColor: "var(--dt-color-canvas)",
-          color: "var(--dt-color-slate)",
-          fontSize: "12px",
-          cursor: "pointer",
-        }}
-      >
+    <div className="flex shrink-0 justify-end gap-1.5">
+      <Button variant="secondary" size="sm" onClick={onTogglePreview} className="text-xs">
         {compareLabel}
-      </button>
+      </Button>
 
       {currentJobId && !resultSaved && (
-        <button
-          onClick={onSaveResult}
-          style={{
-            padding: "5px 12px",
-            borderRadius: "var(--dt-radius-md)",
-            border: "none",
-            backgroundColor: "#7c3aed",
-            color: "#fff",
-            fontSize: "12px",
-            fontWeight: 600,
-            cursor: "pointer",
-          }}
-        >
+        <Button size="sm" onClick={onSaveResult} className="text-xs font-semibold">
           Zapisz wynik
-        </button>
+        </Button>
       )}
 
-      {resultSaved && (
-        <span
-          style={{
-            padding: "5px 12px",
-            fontSize: "12px",
-            color: "#10b981",
-            fontWeight: 600,
-          }}
-        >
-          Zapisano ✓
-        </span>
-      )}
+      {resultSaved && <span className="text-ds-success px-3 py-[5px] text-xs font-semibold">Zapisano ✓</span>}
 
-      <button
+      <Button
+        variant="secondary"
+        size="sm"
         onClick={onClearResult}
         title="Wyczyść wynik transformacji"
-        style={{
-          padding: "5px 10px",
-          borderRadius: "var(--dt-radius-md)",
-          border: "1px solid var(--dt-color-hairline)",
-          backgroundColor: "var(--dt-color-canvas)",
-          color: "var(--dt-color-steel)",
-          fontSize: "12px",
-          cursor: "pointer",
-        }}
+        className="text-ds-muted text-xs"
       >
         Wyczyść
-      </button>
+      </Button>
     </div>
   );
 }

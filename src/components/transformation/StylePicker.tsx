@@ -76,15 +76,15 @@ export function StylePicker({ category, onSelect }: StylePickerProps) {
   return (
     <div className="flex flex-col gap-4">
       {/* Tab bar */}
-      <div className="flex rounded-xl border border-white/10 bg-white/5 p-1">
+      <div className="bg-ds-surface border-ds-border flex rounded-xl border p-1">
         {(["presets", "library"] as Tab[]).map((tab) => (
           <button
             key={tab}
             onClick={() => {
               handleTabChange(tab);
             }}
-            className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium capitalize transition-colors ${
-              activeTab === tab ? "bg-purple-600 text-white" : "text-white/60 hover:text-white"
+            className={`focus-visible:shadow-ds-focus flex-1 rounded-lg px-4 py-2 text-sm font-medium capitalize transition-colors focus-visible:outline-none ${
+              activeTab === tab ? "bg-ds-canvas text-ds-ink shadow-ds-1" : "text-ds-muted hover:text-ds-ink"
             }`}
           >
             {tab === "presets" ? "Presets" : "Library"}
@@ -101,14 +101,14 @@ export function StylePicker({ category, onSelect }: StylePickerProps) {
               onClick={() => {
                 handlePresetSelect(preset.key, preset.basePrompt);
               }}
-              className={`rounded-xl border p-4 text-left transition-colors ${
+              className={`focus-visible:shadow-ds-focus rounded-xl border p-4 text-left transition-colors focus-visible:outline-none ${
                 selectedPresetKey === preset.key
-                  ? "border-purple-500 bg-purple-600/20 text-white"
-                  : "border-white/10 bg-white/5 text-white/80 hover:border-white/20 hover:bg-white/10"
+                  ? "border-ds-primary bg-ds-primary-soft text-ds-ink ring-ds-primary ring-1"
+                  : "border-ds-border bg-ds-canvas text-ds-text shadow-ds-1 hover:border-ds-border-strong hover:bg-ds-surface"
               }`}
             >
               <div className="font-medium">{preset.label}</div>
-              <div className="mt-1 text-xs text-white/50">{preset.description}</div>
+              <div className="text-ds-muted mt-1 text-xs">{preset.description}</div>
             </button>
           ))}
         </div>
@@ -119,14 +119,17 @@ export function StylePicker({ category, onSelect }: StylePickerProps) {
         <div className="min-h-[120px]">
           {libraryLoading && (
             <div className="flex items-center justify-center py-8">
-              <span className="size-6 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              <span className="border-ds-border border-t-ds-primary size-6 animate-spin rounded-full border-2" />
             </div>
           )}
-          {libraryError && <p className="py-4 text-center text-sm text-red-400">{libraryError}</p>}
+          {libraryError && <p className="text-ds-danger py-4 text-center text-sm">{libraryError}</p>}
           {!libraryLoading && libraryStyles !== null && libraryStyles.length === 0 && (
             <div className="py-6 text-center">
-              <p className="text-sm text-white/50">No library styles for this category yet.</p>
-              <a href="/styles/new" className="mt-2 inline-block text-sm text-purple-400 hover:text-purple-300">
+              <p className="text-ds-muted text-sm">No library styles for this category yet.</p>
+              <a
+                href="/styles/new"
+                className="text-ds-primary hover:text-ds-primary-hover mt-2 inline-block text-sm font-medium hover:underline"
+              >
                 Create the first one →
               </a>
             </div>
@@ -139,21 +142,21 @@ export function StylePicker({ category, onSelect }: StylePickerProps) {
                   onClick={() => {
                     handleLibrarySelect(style);
                   }}
-                  className={`rounded-xl border p-4 text-left transition-colors ${
+                  className={`focus-visible:shadow-ds-focus rounded-xl border p-4 text-left transition-colors focus-visible:outline-none ${
                     selectedLibrary?.id === style.id
-                      ? "border-purple-500 bg-purple-600/20 text-white"
-                      : "border-white/10 bg-white/5 text-white/80 hover:border-white/20 hover:bg-white/10"
+                      ? "border-ds-primary bg-ds-primary-soft text-ds-ink ring-ds-primary ring-1"
+                      : "border-ds-border bg-ds-canvas text-ds-text shadow-ds-1 hover:border-ds-border-strong hover:bg-ds-surface"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-medium">{style.name}</span>
-                    <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/50">
+                    <span className="bg-ds-surface text-ds-muted border-ds-border shrink-0 rounded-full border px-2 py-0.5 text-xs">
                       {style.usage_count}×
                     </span>
                   </div>
-                  {style.description && <div className="mt-1 text-xs text-white/50">{style.description}</div>}
+                  {style.description && <div className="text-ds-muted mt-1 text-xs">{style.description}</div>}
                   {style.is_mine && (
-                    <span className="mt-2 inline-block rounded-full bg-purple-600/30 px-2 py-0.5 text-xs text-purple-300">
+                    <span className="bg-ds-primary-soft text-ds-primary mt-2 inline-block rounded-full px-2 py-0.5 text-xs font-medium">
                       My style
                     </span>
                   )}
@@ -166,7 +169,7 @@ export function StylePicker({ category, onSelect }: StylePickerProps) {
 
       {/* Custom prompt override */}
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-white/60">
+        <label className="text-ds-text text-xs font-medium">
           Additional instructions <span className="font-normal">(optional)</span>
         </label>
         <textarea
@@ -176,7 +179,7 @@ export function StylePicker({ category, onSelect }: StylePickerProps) {
           }}
           placeholder="Add extra instructions or override the style prompt…"
           rows={3}
-          className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/30 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:outline-none"
+          className="border-ds-border-strong bg-ds-canvas text-ds-ink placeholder:text-ds-subtle focus-visible:border-ds-primary focus-visible:shadow-ds-focus w-full resize-none rounded-xl border px-4 py-3 text-sm focus-visible:outline-none"
         />
       </div>
 
@@ -184,7 +187,7 @@ export function StylePicker({ category, onSelect }: StylePickerProps) {
       <button
         onClick={handleTransform}
         disabled={!canTransform}
-        className="w-full rounded-xl bg-purple-600 py-3 text-sm font-medium text-white transition-colors hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-40"
+        className="bg-ds-primary text-ds-on-primary shadow-ds-1 hover:bg-ds-primary-hover focus-visible:shadow-ds-focus w-full rounded-xl py-3 text-sm font-medium transition-colors focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
       >
         Transform
       </button>

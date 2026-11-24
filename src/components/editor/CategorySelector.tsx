@@ -1,4 +1,5 @@
 import type { ObjectCategory } from "@/lib/config";
+import { Select } from "@/components/ui/field";
 
 interface CategorySelectorProps {
   value: ObjectCategory;
@@ -13,41 +14,21 @@ const CATEGORY_OPTIONS: { value: ObjectCategory; label: string }[] = [
 
 export default function CategorySelector({ value, onChange }: CategorySelectorProps) {
   return (
-    <div style={{ marginBottom: "16px" }}>
-      <label
-        style={{
-          display: "block",
-          fontSize: "12px",
-          fontWeight: 500,
-          color: "var(--dt-color-on-dark-muted)",
-          marginBottom: "6px",
-        }}
-      >
-        Kategoria obiektu
-      </label>
-      <select
+    <div className="mb-4">
+      <label className="text-ds-muted mb-1.5 block text-xs font-medium">Kategoria obiektu</label>
+      <Select
         value={value}
         onChange={(e) => {
           onChange(e.target.value as ObjectCategory);
         }}
-        style={{
-          width: "100%",
-          padding: "8px 12px",
-          borderRadius: "var(--dt-radius-md)",
-          border: "1px solid rgba(255,255,255,0.15)",
-          backgroundColor: "rgba(255,255,255,0.08)",
-          color: "var(--dt-color-on-dark)",
-          fontSize: "14px",
-          cursor: "pointer",
-          outline: "none",
-        }}
+        className="cursor-pointer"
       >
         {CATEGORY_OPTIONS.map((opt) => (
-          <option key={opt.value} value={opt.value} style={{ backgroundColor: "#1a1a2e", color: "#fff" }}>
+          <option key={opt.value} value={opt.value}>
             {opt.label}
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   );
 }

@@ -14,6 +14,9 @@ import ScoreSidebar from "./ScoreSidebar";
 import StatusBar from "./StatusBar";
 import type { StatusEntry } from "./StatusBar";
 import PromptDrawer from "./PromptDrawer";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/field";
 
 interface EditorShellProps {
   objectId: string | null;
@@ -732,16 +735,7 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
         <ScoreSidebar scoreBefore={scoreBefore} scoreAfter={scoreAfter} />
 
         {loading ? (
-          <div
-            className="editor-panel"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "var(--dt-color-steel)",
-              fontSize: "14px",
-            }}
-          >
+          <div className="editor-panel bg-ds-canvas text-ds-subtle flex items-center justify-center text-sm">
             Ładowanie…
           </div>
         ) : (
@@ -785,100 +779,35 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
 
       {/* Object browser drawer (logged-in users) */}
       {showObjectBrowser && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 1000,
-            display: "flex",
-          }}
-        >
+        <div className="fixed inset-0 z-[1000] flex">
           <div
-            style={{ position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.5)" }}
+            className="bg-ds-ink/40 absolute inset-0"
             onClick={() => {
               setShowObjectBrowser(false);
             }}
           />
-          <div
-            style={{
-              position: "relative",
-              width: "300px",
-              backgroundColor: "#0d0d1f",
-              borderRight: "1px solid rgba(255,255,255,0.08)",
-              height: "100%",
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
-            }}
-          >
-            <div
-              style={{
-                padding: "16px 20px",
-                borderBottom: "1px solid rgba(255,255,255,0.08)",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexShrink: 0,
-              }}
-            >
-              <span style={{ fontSize: "13px", fontWeight: 600, color: "#fff" }}>Obiekty</span>
-              <button
-                onClick={handleNewProject}
-                style={{
-                  fontSize: "12px",
-                  color: "rgba(255,255,255,0.7)",
-                  background: "rgba(99,102,241,0.2)",
-                  border: "1px solid rgba(99,102,241,0.4)",
-                  borderRadius: "6px",
-                  padding: "4px 10px",
-                  cursor: "pointer",
-                }}
-              >
+          <div className="border-ds-border bg-ds-canvas shadow-ds-3 relative flex h-full w-[300px] flex-col overflow-hidden border-r">
+            <div className="border-ds-border flex shrink-0 items-center justify-between border-b px-5 py-4">
+              <span className="text-ds-ink text-[13px] font-semibold">Obiekty</span>
+              <Button variant="secondary" size="sm" onClick={handleNewProject} className="h-7 px-2.5 text-xs">
                 + Nowy
-              </button>
+              </Button>
             </div>
 
-            <div style={{ flex: 1, overflowY: "auto", padding: "8px" }}>
+            <div className="flex-1 overflow-y-auto p-2">
               {objectBrowserLoading ? (
-                <div style={{ padding: "20px", color: "rgba(255,255,255,0.4)", fontSize: "13px" }}>Ładowanie…</div>
+                <div className="text-ds-subtle p-5 text-[13px]">Ładowanie…</div>
               ) : objectList.length === 0 ? (
-                <div style={{ padding: "20px", color: "rgba(255,255,255,0.4)", fontSize: "13px" }}>
-                  Brak obiektów — utwórz pierwszy projekt
-                </div>
+                <div className="text-ds-subtle p-5 text-[13px]">Brak obiektów — utwórz pierwszy projekt</div>
               ) : (
                 objectList.map((obj) => (
                   <div
                     key={obj.id}
                     onClick={() => void handleLoadObject(obj.id)}
-                    style={{
-                      padding: "10px 14px",
-                      borderRadius: "8px",
-                      cursor: "pointer",
-                      marginBottom: "2px",
-                      border: "1px solid transparent",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.06)";
-                      e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = "transparent";
-                      e.currentTarget.style.borderColor = "transparent";
-                    }}
+                    className="hover:border-ds-border hover:bg-ds-surface mb-0.5 cursor-pointer rounded-[var(--dt-radius-md)] border border-transparent px-3.5 py-2.5 transition-colors"
                   >
-                    <div style={{ fontSize: "13px", fontWeight: 500, color: "#fff" }}>{obj.name}</div>
-                    {obj.category && (
-                      <div
-                        style={{
-                          fontSize: "11px",
-                          color: "rgba(255,255,255,0.35)",
-                          marginTop: "2px",
-                          textTransform: "capitalize",
-                        }}
-                      >
-                        {obj.category}
-                      </div>
-                    )}
+                    <div className="text-ds-ink text-[13px] font-medium">{obj.name}</div>
+                    {obj.category && <div className="text-ds-subtle mt-0.5 text-[11px] capitalize">{obj.category}</div>}
                   </div>
                 ))
               )}
@@ -894,13 +823,11 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
             setShowAuthModal(false);
           }}
         >
-          <div style={{ width: "340px" }}>
+          <div className="w-[340px] max-w-full">
             {/* Brand */}
-            <div style={{ textAlign: "center", marginBottom: "24px" }}>
-              <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--dt-color-ink)", marginBottom: "4px" }}>
-                Omnilister AI
-              </div>
-              <div style={{ fontSize: "13px", color: "var(--dt-color-steel)" }}>
+            <div className="mb-6 text-center">
+              <div className="text-ds-ink mb-1 text-lg font-bold">Omnilister AI</div>
+              <div className="text-ds-muted text-[13px]">
                 {authMode === "signin"
                   ? "Zaloguj się, aby zapisywać i pobierać obiekty"
                   : "Utwórz konto, aby zapisywać swoją pracę"}
@@ -909,16 +836,7 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
 
             {/* Mode tabs */}
             {!authSuccess && (
-              <div
-                style={{
-                  display: "flex",
-                  gap: "2px",
-                  marginBottom: "20px",
-                  background: "var(--dt-color-surface)",
-                  borderRadius: "8px",
-                  padding: "3px",
-                }}
-              >
+              <div className="bg-ds-surface mb-5 flex gap-0.5 rounded-[var(--dt-radius-md)] p-[3px]">
                 {(["signin", "signup"] as const).map((mode) => (
                   <button
                     key={mode}
@@ -926,18 +844,12 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
                       setAuthMode(mode);
                       setAuthError(null);
                     }}
-                    style={{
-                      flex: 1,
-                      padding: "6px 0",
-                      borderRadius: "6px",
-                      border: "none",
-                      fontSize: "13px",
-                      fontWeight: 500,
-                      cursor: "pointer",
-                      backgroundColor: authMode === mode ? "var(--dt-color-canvas)" : "transparent",
-                      color: authMode === mode ? "var(--dt-color-ink)" : "var(--dt-color-steel)",
-                      boxShadow: authMode === mode ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
-                    }}
+                    className={cn(
+                      "focus-visible:shadow-ds-focus flex-1 cursor-pointer rounded-[var(--dt-radius-sm)] py-1.5 text-[13px] font-medium transition-colors",
+                      authMode === mode
+                        ? "bg-ds-canvas text-ds-ink shadow-ds-1"
+                        : "text-ds-muted hover:text-ds-ink bg-transparent",
+                    )}
                   >
                     {mode === "signin" ? "Logowanie" : "Rejestracja"}
                   </button>
@@ -946,20 +858,13 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
             )}
 
             {authSuccess ? (
-              <div
-                style={{
-                  textAlign: "center",
-                  padding: "20px 0",
-                  color: "var(--dt-color-success)",
-                  fontSize: "14px",
-                }}
-              >
+              <div className="text-ds-success py-5 text-center text-sm">
                 Sprawdź skrzynkę e-mail i potwierdź konto, aby się zalogować.
               </div>
             ) : (
               <>
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "16px" }}>
-                  <input
+                <div className="mb-4 flex flex-col gap-2.5">
+                  <Input
                     type="email"
                     placeholder="E-mail"
                     value={authEmail}
@@ -970,18 +875,8 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
                       if (e.key === "Enter") void handleAuth();
                     }}
                     autoFocus
-                    style={{
-                      width: "100%",
-                      padding: "9px 12px",
-                      borderRadius: "8px",
-                      border: "1px solid var(--dt-color-hairline)",
-                      fontSize: "14px",
-                      outline: "none",
-                      boxSizing: "border-box",
-                      color: "var(--dt-color-ink)",
-                    }}
                   />
-                  <input
+                  <Input
                     type="password"
                     placeholder="Hasło"
                     value={authPassword}
@@ -991,51 +886,23 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
                     onKeyDown={(e) => {
                       if (e.key === "Enter") void handleAuth();
                     }}
-                    style={{
-                      width: "100%",
-                      padding: "9px 12px",
-                      borderRadius: "8px",
-                      border: "1px solid var(--dt-color-hairline)",
-                      fontSize: "14px",
-                      outline: "none",
-                      boxSizing: "border-box",
-                      color: "var(--dt-color-ink)",
-                    }}
                   />
                 </div>
 
                 {authError && (
-                  <div
-                    style={{
-                      fontSize: "13px",
-                      color: "var(--dt-color-error)",
-                      marginBottom: "12px",
-                      padding: "8px 10px",
-                      borderRadius: "6px",
-                      backgroundColor: "oklch(0.97 0.01 25)",
-                    }}
-                  >
+                  <div className="bg-ds-danger-soft text-ds-danger mb-3 rounded-[var(--dt-radius-sm)] px-2.5 py-2 text-[13px]">
                     {authError}
                   </div>
                 )}
 
-                <button
+                <Button
+                  size="lg"
                   onClick={() => void handleAuth()}
                   disabled={authLoading || !authEmail.trim() || !authPassword.trim()}
-                  style={{
-                    width: "100%",
-                    padding: "10px 0",
-                    borderRadius: "8px",
-                    border: "none",
-                    backgroundColor: authLoading || !authEmail.trim() || !authPassword.trim() ? "#9ca3af" : "#6366f1",
-                    color: "#fff",
-                    fontSize: "14px",
-                    fontWeight: 600,
-                    cursor: authLoading || !authEmail.trim() || !authPassword.trim() ? "not-allowed" : "pointer",
-                  }}
+                  className="w-full font-semibold"
                 >
                   {authLoading ? "Przetwarzanie…" : authMode === "signin" ? "Zaloguj się" : "Utwórz konto"}
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -1049,34 +916,13 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
             setShowSaveModal(false);
           }}
         >
-          <h2
-            style={{
-              fontSize: "18px",
-              fontWeight: 700,
-              color: "var(--dt-color-ink)",
-              margin: "0 0 6px 0",
-            }}
-          >
-            Zapisz obiekt
-          </h2>
-          <p style={{ fontSize: "13px", color: "var(--dt-color-steel)", margin: "0 0 20px 0" }}>
-            Po zapisaniu pozostaniesz w edytorze.
-          </p>
-          <div style={{ marginBottom: "20px" }}>
-            <label
-              style={{
-                fontSize: "11px",
-                fontWeight: 700,
-                color: "var(--dt-color-steel)",
-                display: "block",
-                marginBottom: "6px",
-                textTransform: "uppercase",
-                letterSpacing: "0.07em",
-              }}
-            >
+          <h2 className="text-ds-ink mt-0 mb-1.5 text-lg font-bold">Zapisz obiekt</h2>
+          <p className="text-ds-muted mt-0 mb-5 text-[13px]">Po zapisaniu pozostaniesz w edytorze.</p>
+          <div className="mb-5">
+            <label className="text-ds-muted mb-1.5 block text-[11px] font-bold tracking-[0.07em] uppercase">
               Nazwa obiektu
             </label>
-            <input
+            <Input
               type="text"
               value={saveName}
               onChange={(e) => {
@@ -1088,51 +934,26 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
               }}
               placeholder="np. BMW 3 Series 2021, Skórzana kurtka…"
               autoFocus
-              style={{
-                width: "100%",
-                padding: "9px 12px",
-                borderRadius: "8px",
-                border: "1px solid var(--dt-color-hairline)",
-                fontSize: "14px",
-                outline: "none",
-                boxSizing: "border-box",
-                color: "var(--dt-color-ink)",
-              }}
             />
           </div>
-          <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
-            <button
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="secondary"
               onClick={() => {
                 setShowSaveModal(false);
               }}
-              style={{
-                padding: "8px 16px",
-                borderRadius: "8px",
-                border: "1px solid var(--dt-color-hairline)",
-                background: "none",
-                cursor: "pointer",
-                fontSize: "13px",
-                color: "var(--dt-color-slate)",
-              }}
+              className="text-[13px]"
             >
               Anuluj
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="success"
               onClick={() => void handleConfirmSave()}
               disabled={!saveName.trim() || saving}
-              style={{
-                padding: "8px 20px",
-                borderRadius: "8px",
-                backgroundColor: saveName.trim() && !saving ? "#10b981" : "#9ca3af",
-                color: "#fff",
-                border: "none",
-                cursor: saveName.trim() && !saving ? "pointer" : "not-allowed",
-                fontSize: "13px",
-                fontWeight: 600,
-              }}
+              className="px-5 text-[13px] font-semibold"
             >
               {saving ? "Zapisuję…" : "Zapisz"}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -1145,30 +966,12 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
 function Modal({ children, onDismiss }: { children: React.ReactNode; onDismiss: () => void }) {
   return (
     <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 9999,
-        backgroundColor: "rgba(0,0,0,0.5)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
+      className="bg-ds-ink/40 fixed inset-0 z-[9999] flex items-center justify-center"
       onClick={(e) => {
         if (e.target === e.currentTarget) onDismiss();
       }}
     >
-      <div
-        style={{
-          backgroundColor: "var(--dt-color-canvas)",
-          borderRadius: "12px",
-          padding: "28px 32px",
-          maxWidth: "90vw",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-        }}
-      >
-        {children}
-      </div>
+      <div className="bg-ds-canvas shadow-ds-3 max-w-[90vw] rounded-[var(--dt-radius-lg)] px-8 py-7">{children}</div>
     </div>
   );
 }

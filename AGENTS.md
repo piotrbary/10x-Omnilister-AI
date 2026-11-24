@@ -8,6 +8,7 @@ Omnilister AI is a web application built on the 10x Astro Starter: Astro 7 (SSR,
 - **Never use `set:html` without sanitization.** ESLint rule `astro/no-set-html-directive` is set to `error`.
 - **Cloudflare edge constraints.** Do not call Node.js APIs not covered by the `nodejs_compat` compatibility flag — they fail silently at runtime.
 - **Centralise route protection in `src/middleware.ts`.** Add protected paths to `PROTECTED_ROUTES`; per-page redirects are a bug.
+- **UI uses the Omnilister Design System only** (`Design.md`): tokens from `src/styles/design-tokens.css` via `*-ds-*` Tailwind utilities, components from `src/components/ui/`. No default Tailwind palette colours, `text-white`/`bg-black` or hex/rgb colours: `npm run lint:design` fails CI. A new visual value goes into the tokens and `Design.md` first; check it in `/design-system`.
 
 ## Skills & Hooks
 

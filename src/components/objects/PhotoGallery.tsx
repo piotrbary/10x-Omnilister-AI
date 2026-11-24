@@ -48,7 +48,7 @@ export default function PhotoGallery({ objectId, initialPhotos }: PhotoGalleryPr
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between text-sm text-white/60">
+      <div className="text-ds-muted flex items-center justify-between text-sm">
         <span>
           {photos.length} / {storageConfig.maxPhotosPerObject} photos
         </span>
@@ -66,24 +66,27 @@ export default function PhotoGallery({ objectId, initialPhotos }: PhotoGalleryPr
       <ServerError message={error} />
 
       {photos.length === 0 ? (
-        <p className="py-8 text-center text-white/40">No photos yet — upload the first one.</p>
+        <p className="text-ds-muted py-8 text-center">No photos yet — upload the first one.</p>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {photos.map((photo) => (
-            <div key={photo.id} className="group relative aspect-square overflow-hidden rounded-xl">
+            <div
+              key={photo.id}
+              className="group border-ds-border bg-ds-surface relative aspect-square overflow-hidden rounded-xl border"
+            >
               <img src={photo.originalUrl} alt="" className="size-full object-cover" loading="lazy" />
               <button
                 onClick={() => {
                   void deletePhoto(photo.id);
                 }}
                 disabled={deletingId === photo.id}
-                className="absolute top-2 right-2 rounded-lg bg-black/60 p-1.5 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-600/80 disabled:cursor-not-allowed"
+                className="bg-ds-ink/70 hover:bg-ds-danger focus-visible:shadow-ds-focus absolute top-2 right-2 rounded-lg p-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none disabled:cursor-not-allowed"
                 aria-label="Delete photo"
               >
                 {deletingId === photo.id ? (
-                  <span className="block size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  <span className="border-ds-on-primary/30 border-t-ds-on-primary block size-4 animate-spin rounded-full border-2" />
                 ) : (
-                  <Trash2 className="size-4 text-white" />
+                  <Trash2 className="text-ds-on-primary size-4" />
                 )}
               </button>
             </div>

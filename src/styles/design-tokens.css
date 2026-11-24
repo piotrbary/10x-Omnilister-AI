@@ -1,172 +1,143 @@
 /*
- * Design Tokens — generated from Design.md
+ * Omnilister Design System (ODS) — tokens. Single source of truth for visual values.
+ * Documentation: Design.md · Living style guide: /design-system
  *
- * This file is the single source of truth for all visual tokens.
- * When Design.md changes, update this file. All components pick up
- * the changes automatically via CSS variable references in global.css.
+ * Inspired by the calm, editorial feel of document workspaces (warm paper neutrals,
+ * sober 8/12 px geometry, colour used sparingly). Palette, names and components are
+ * Omnilister's own.
  *
- * Token namespace mirrors Design.md sections:
- *   colors.*       → --dt-color-*
- *   rounded.*      → --dt-radius-*
- *   typography.*   → --dt-font-* / --dt-text-*
- *   spacing.*      → --dt-space-*
- *   shadow levels  → --dt-shadow-*
+ * Layers:
+ *   1. Primitives   --dt-color-* / --dt-radius-* / --dt-space-* / --dt-shadow-* …
+ *   2. Semantic     --dt-color-text*, --dt-color-bg*, --dt-color-status-* (use these first)
+ *   3. Tailwind     mapped in global.css (@theme) as `*-ds-*` utilities, e.g. bg-ds-surface
+ *
+ * Rule: components never use raw colours or the default Tailwind palette
+ * (enforced by `npm run lint:design`). Contrast pairs are tested in
+ * src/styles/design-tokens.test.ts (WCAG 2.2 AA).
  */
 
 :root {
-  /* ── Colors: Brand & Primary ── */
-  --dt-color-primary:           oklch(0.58 0.20 277);   /* Notion purple #7F6DF2 */
-  --dt-color-primary-pressed:   oklch(0.52 0.22 277);
-  --dt-color-primary-deep:      oklch(0.44 0.22 277);
-  --dt-color-brand-navy:        oklch(0.14 0.03 255);   /* hero band */
-  --dt-color-brand-navy-deep:   oklch(0.10 0.03 255);
-  --dt-color-brand-navy-mid:    oklch(0.20 0.04 255);
-  --dt-color-link-blue:         oklch(0.53 0.17 248);
-  --dt-color-link-blue-pressed: oklch(0.45 0.18 248);
+  /* ── Brand ── */
+  --dt-color-primary:         oklch(0.5 0.16 262);    /* Omni Indigo — actions, links, focus */
+  --dt-color-primary-pressed: oklch(0.44 0.16 262);   /* hover / pressed */
+  --dt-color-primary-deep:    oklch(0.38 0.15 262);
+  --dt-color-accent:          oklch(0.8 0.14 78);     /* Studio Amber — highlights, never text on white */
+  --dt-color-brand-navy:      oklch(0.22 0.035 262);  /* Night Ink — app bars, dark bands */
+  --dt-color-link-blue:       var(--dt-color-primary);
 
-  /* ── Colors: Brand Spectrum ── */
-  --dt-color-brand-pink:        oklch(0.72 0.18 345);
-  --dt-color-brand-pink-deep:   oklch(0.60 0.20 345);
-  --dt-color-brand-orange:      oklch(0.72 0.18 48);
-  --dt-color-brand-orange-deep: oklch(0.58 0.18 42);
-  --dt-color-brand-purple:      oklch(0.62 0.18 290);
-  --dt-color-brand-purple-300:  oklch(0.80 0.12 285);
-  --dt-color-brand-purple-800:  oklch(0.38 0.18 285);
-  --dt-color-brand-teal:        oklch(0.65 0.15 190);
-  --dt-color-brand-green:       oklch(0.68 0.20 145);
-  --dt-color-brand-yellow:      oklch(0.88 0.12 95);
-  --dt-color-brand-brown:       oklch(0.52 0.08 58);
+  /* Category hues (charts, category chips). Decorative only — never the only signal. */
+  --dt-color-brand-green:      oklch(0.62 0.14 150);
+  --dt-color-brand-teal:       oklch(0.62 0.11 195);
+  --dt-color-brand-orange:     oklch(0.68 0.15 55);
+  --dt-color-brand-pink:       oklch(0.66 0.16 350);
+  --dt-color-brand-purple-800: oklch(0.38 0.15 290);
 
-  /* ── Colors: Card Tints ── */
-  --dt-color-tint-peach:        oklch(0.96 0.03 65);
-  --dt-color-tint-rose:         oklch(0.94 0.03 355);
-  --dt-color-tint-mint:         oklch(0.96 0.025 155);
-  --dt-color-tint-lavender:     oklch(0.94 0.025 280);
-  --dt-color-tint-sky:          oklch(0.95 0.025 240);
-  --dt-color-tint-yellow:       oklch(0.97 0.04 95);
-  --dt-color-tint-yellow-bold:  oklch(0.88 0.18 100);
-  --dt-color-tint-cream:        oklch(0.97 0.01 85);
-  --dt-color-tint-gray:         oklch(0.96 0 0);
+  /* Soft tints (card and chip backgrounds) */
+  --dt-color-tint-lavender:    oklch(0.95 0.025 262);  /* primary soft */
+  --dt-color-tint-sky:         oklch(0.96 0.025 235);
+  --dt-color-tint-mint:        oklch(0.96 0.03 155);
+  --dt-color-tint-peach:       oklch(0.96 0.03 60);
+  --dt-color-tint-rose:        oklch(0.95 0.03 15);
+  --dt-color-tint-yellow:      oklch(0.97 0.045 90);
+  --dt-color-tint-yellow-bold: oklch(0.89 0.12 88);
 
-  /* ── Colors: Surface ── */
-  --dt-color-canvas:            oklch(1 0 0);
-  --dt-color-surface:           oklch(0.97 0.003 95);   /* #F7F7F5 */
-  --dt-color-surface-soft:      oklch(0.98 0.002 95);
-  --dt-color-hairline:          oklch(0.92 0.002 80);   /* #E8E8E7 */
-  --dt-color-hairline-soft:     oklch(0.96 0.002 80);
-  --dt-color-hairline-strong:   oklch(0.85 0.003 80);
+  /* ── Neutrals (warm paper) ── */
+  --dt-color-canvas:          oklch(1 0 0);            /* page, cards */
+  --dt-color-surface:         oklch(0.975 0.004 85);   /* app background, wells */
+  --dt-color-surface-soft:    oklch(0.985 0.003 85);
+  --dt-color-hairline:        oklch(0.915 0.005 85);   /* default borders */
+  --dt-color-hairline-strong: oklch(0.66 0.006 85);    /* inputs, emphasised borders */
+  --dt-color-ink:             oklch(0.2 0.01 70);      /* headings */
+  --dt-color-charcoal:        oklch(0.3 0.012 70);     /* body text */
+  --dt-color-slate:           oklch(0.5 0.01 75);      /* secondary text (AA on canvas) */
+  --dt-color-steel:           oklch(0.55 0.008 75);    /* tertiary text, meta (AA on canvas) */
+  --dt-color-muted:           oklch(0.8 0.005 75);     /* disabled, placeholders, dividers */
+  --dt-color-on-dark:         oklch(0.99 0 0);
+  --dt-color-on-dark-muted:   oklch(0.99 0 0 / 70%);
 
-  /* ── Colors: Text ── */
-  --dt-color-ink-deep:          oklch(0.11 0 0);        /* pure black emphasis */
-  --dt-color-ink:               oklch(0.14 0 0);        /* primary body */
-  --dt-color-charcoal:          oklch(0.27 0.012 75);   /* #37352F signature warm */
-  --dt-color-slate:             oklch(0.52 0.009 80);   /* secondary */
-  --dt-color-steel:             oklch(0.65 0.007 80);   /* tertiary, footer */
-  --dt-color-stone:             oklch(0.74 0.005 75);   /* muted labels */
-  --dt-color-muted:             oklch(0.85 0.004 75);   /* disabled, placeholders */
-  --dt-color-on-dark:           oklch(0.99 0 0);        /* white on dark */
-  --dt-color-on-dark-muted:     oklch(0.99 0 0 / 60%);
+  /* ── Status (each: strong foreground + soft background) ── */
+  --dt-color-success:         oklch(0.47 0.12 150);
+  --dt-color-success-soft:    oklch(0.96 0.04 150);
+  --dt-color-warning:         oklch(0.5 0.11 65);
+  --dt-color-warning-soft:    oklch(0.97 0.05 85);
+  --dt-color-error:           oklch(0.5 0.19 27);
+  --dt-color-error-soft:      oklch(0.96 0.03 25);
+  --dt-color-info:            var(--dt-color-primary);
+  --dt-color-info-soft:       var(--dt-color-tint-lavender);
 
-  /* ── Colors: Semantic ── */
-  --dt-color-success:           oklch(0.65 0.18 145);
-  --dt-color-warning:           oklch(0.72 0.18 60);
-  --dt-color-error:             oklch(0.55 0.22 25);
+  /* ── Semantic aliases (prefer these in new code) ── */
+  --dt-color-bg:              var(--dt-color-surface);
+  --dt-color-bg-raised:       var(--dt-color-canvas);
+  --dt-color-text:            var(--dt-color-charcoal);
+  --dt-color-text-strong:     var(--dt-color-ink);
+  --dt-color-text-muted:      var(--dt-color-slate);
+  --dt-color-text-subtle:     var(--dt-color-steel);
+  --dt-color-border:          var(--dt-color-hairline);
+  --dt-color-border-strong:   var(--dt-color-hairline-strong);
+  --dt-color-focus:           var(--dt-color-primary);
 
-  /* ── Border Radius ── */
-  --dt-radius-xs:   4px;    /* tag chips */
-  --dt-radius-sm:   6px;    /* type badges */
+  /* ── Radius ── */
+  --dt-radius-xs:   4px;    /* chips */
+  --dt-radius-sm:   6px;    /* badges */
   --dt-radius-md:   8px;    /* buttons, inputs */
-  --dt-radius-lg:   12px;   /* cards */
-  --dt-radius-xl:   16px;   /* larger panels */
-  --dt-radius-xxl:  20px;   /* featured showcases */
-  --dt-radius-xxxl: 24px;   /* larger cards */
-  --dt-radius-full: 9999px; /* pill badges, pill tabs only */
+  --dt-radius-lg:   12px;   /* cards, dialogs */
+  --dt-radius-xl:   16px;   /* large panels */
+  --dt-radius-full: 9999px; /* pills, avatars */
 
-  /* ── Typography: Font ── */
-  --dt-font-family: 'Inter', -apple-system, system-ui, 'Segoe UI', Helvetica, sans-serif;
+  /* ── Typography ── */
+  --dt-font-family: "Inter", -apple-system, system-ui, "Segoe UI", Helvetica, sans-serif;
+  --dt-font-mono:   ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --dt-text-display-size: 40px;  --dt-text-display-lh: 1.1;  /* page hero only */
+  --dt-text-h1-size:      30px;  --dt-text-h1-lh: 1.2;       /* page title */
+  --dt-text-h2-size:      22px;  --dt-text-h2-lh: 1.3;       /* section title */
+  --dt-text-h3-size:      18px;  --dt-text-h3-lh: 1.4;       /* card title */
+  --dt-text-body-size:    16px;  --dt-text-body-lh: 1.55;
+  --dt-text-body-sm-size: 14px;  --dt-text-body-sm-lh: 1.5;  /* default UI text */
+  --dt-text-caption-size: 12px;  --dt-text-caption-lh: 1.4;  /* meta, badges */
+  --dt-font-weight-regular: 400;
+  --dt-font-weight-medium:  500;
+  --dt-font-weight-semibold: 600;
 
-  /* ── Typography: Sizes ── */
-  --dt-text-hero-display-size:   80px;
-  --dt-text-hero-display-weight: 600;
-  --dt-text-hero-display-lh:     1.05;
-  --dt-text-hero-display-ls:     -2px;
+  /* ── Spacing (4 px grid) ── */
+  --dt-space-xxs: 4px;
+  --dt-space-xs:  8px;
+  --dt-space-sm:  12px;
+  --dt-space-md:  16px;
+  --dt-space-lg:  20px;
+  --dt-space-xl:  24px;
+  --dt-space-xxl: 32px;
+  --dt-space-section: 48px;
+  --dt-space-hero:    96px;
 
-  --dt-text-display-lg-size:     56px;
-  --dt-text-display-lg-weight:   600;
-  --dt-text-display-lg-lh:       1.10;
-  --dt-text-display-lg-ls:       -1px;
-
-  --dt-text-heading-1-size:      48px;
-  --dt-text-heading-1-weight:    600;
-  --dt-text-heading-1-lh:        1.15;
-  --dt-text-heading-1-ls:        -0.5px;
-
-  --dt-text-heading-2-size:      36px;
-  --dt-text-heading-2-weight:    600;
-  --dt-text-heading-2-lh:        1.20;
-  --dt-text-heading-2-ls:        -0.5px;
-
-  --dt-text-heading-3-size:      28px;
-  --dt-text-heading-3-weight:    600;
-  --dt-text-heading-3-lh:        1.25;
-
-  --dt-text-heading-4-size:      22px;
-  --dt-text-heading-4-weight:    600;
-  --dt-text-heading-4-lh:        1.30;
-
-  --dt-text-heading-5-size:      18px;
-  --dt-text-heading-5-weight:    600;
-  --dt-text-heading-5-lh:        1.40;
-
-  --dt-text-subtitle-size:       18px;
-  --dt-text-subtitle-weight:     400;
-  --dt-text-subtitle-lh:         1.50;
-
-  --dt-text-body-md-size:        16px;
-  --dt-text-body-md-weight:      400;
-  --dt-text-body-md-lh:          1.55;
-
-  --dt-text-body-md-medium-size:   16px;
-  --dt-text-body-md-medium-weight: 500;
-  --dt-text-body-md-medium-lh:     1.55;
-
-  --dt-text-body-sm-size:        14px;
-  --dt-text-body-sm-weight:      400;
-  --dt-text-body-sm-lh:          1.50;
-
-  --dt-text-body-sm-medium-size:   14px;
-  --dt-text-body-sm-medium-weight: 500;
-  --dt-text-body-sm-medium-lh:     1.50;
-
-  --dt-text-caption-bold-size:   13px;
-  --dt-text-caption-bold-weight: 600;
-  --dt-text-caption-bold-lh:     1.40;
-
-  --dt-text-button-md-size:      14px;
-  --dt-text-button-md-weight:    500;
-  --dt-text-button-md-lh:        1.30;
-
-  /* ── Spacing ── */
-  --dt-space-xxs:        4px;
-  --dt-space-xs:         8px;
-  --dt-space-sm:         12px;
-  --dt-space-md:         16px;
-  --dt-space-lg:         20px;
-  --dt-space-xl:         24px;
-  --dt-space-xxl:        32px;
-  --dt-space-section-sm: 48px;
-  --dt-space-section:    64px;
-  --dt-space-section-lg: 96px;
-  --dt-space-hero:       120px;
-
-  /* ── Elevation Shadows ── */
+  /* ── Elevation ── */
   --dt-shadow-0: none;
-  --dt-shadow-1: rgba(15, 15, 15, 0.04) 0px 1px 2px 0px;
-  --dt-shadow-2: rgba(15, 15, 15, 0.08) 0px 4px 12px 0px;
-  --dt-shadow-3: rgba(15, 15, 15, 0.20) 0px 24px 48px -8px;
-  --dt-shadow-4: rgba(15, 15, 15, 0.16) 0px 16px 48px -8px;
+  --dt-shadow-1: 0 1px 2px 0 oklch(0.2 0.01 70 / 6%);                                 /* cards */
+  --dt-shadow-2: 0 4px 12px 0 oklch(0.2 0.01 70 / 8%);                                /* hover, menus */
+  --dt-shadow-3: 0 16px 40px -8px oklch(0.2 0.01 70 / 18%);                           /* dialogs */
+  --dt-shadow-4: 0 24px 56px -12px oklch(0.2 0.01 70 / 22%);                          /* lightbox */
+  --dt-focus-ring: 0 0 0 3px oklch(0.5 0.16 262 / 35%);
+
+  /* ── Motion ── */
+  --dt-motion-fast:   120ms;
+  --dt-motion-base:   200ms;
+  --dt-motion-slow:   320ms;
+  --dt-motion-ease:   cubic-bezier(0.2, 0, 0, 1);
+
+  /* ── Layers ── */
+  --dt-z-header:  10;
+  --dt-z-overlay: 40;
+  --dt-z-dialog:  50;
+  --dt-z-toast:   60;
 
   /* ── Layout ── */
-  --dt-container-max-width: 1280px;
-  --dt-container-gutter:    32px;
+  --dt-container-max-width: 1200px;
+  --dt-container-gutter:    24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dt-motion-fast: 0ms;
+    --dt-motion-base: 0ms;
+    --dt-motion-slow: 0ms;
+  }
 }

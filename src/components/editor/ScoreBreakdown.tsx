@@ -12,9 +12,9 @@ const DIMENSIONS: { key: keyof Omit<QualityScoreSnapshot, "overall" | "is_sales_
 ];
 
 function scoreBarColor(score: number): { fill: string; text: string } {
-  if (score >= 7) return { fill: "var(--dt-color-tint-mint)", text: "#10b981" };
-  if (score >= 4) return { fill: "#fef3c7", text: "#d97706" };
-  return { fill: "#fee2e2", text: "#dc2626" };
+  if (score >= 7) return { fill: "bg-ds-success", text: "text-ds-success" };
+  if (score >= 4) return { fill: "bg-ds-warning", text: "text-ds-warning" };
+  return { fill: "bg-ds-danger", text: "text-ds-danger" };
 }
 
 interface ScoreBreakdownProps {
@@ -23,63 +23,17 @@ interface ScoreBreakdownProps {
 
 export default function ScoreBreakdown({ snapshot }: ScoreBreakdownProps) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", maxWidth: "360px" }}>
+    <div className="flex max-w-[360px] flex-col">
       {DIMENSIONS.map(({ key, label }) => {
         const val = snapshot[key];
         const { fill, text } = scoreBarColor(val);
         return (
-          <div
-            key={key}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              padding: "3px 0",
-              borderTop: "1px solid var(--dt-color-hairline)",
-            }}
-          >
-            <span
-              style={{
-                fontSize: "11px",
-                color: "var(--dt-color-steel)",
-                width: "110px",
-                flexShrink: 0,
-                whiteSpace: "nowrap",
-              }}
-            >
-              {label}
-            </span>
-            <div
-              style={{
-                width: "140px",
-                flexShrink: 0,
-                height: "4px",
-                borderRadius: "2px",
-                backgroundColor: "var(--dt-color-hairline)",
-                overflow: "hidden",
-              }}
-            >
-              <div
-                style={{
-                  width: `${(val / 10) * 100}%`,
-                  height: "100%",
-                  borderRadius: "2px",
-                  backgroundColor: fill,
-                }}
-              />
+          <div key={key} className="border-ds-border flex items-center gap-1.5 border-t py-[3px]">
+            <span className="text-ds-muted w-[110px] shrink-0 text-[11px] whitespace-nowrap">{label}</span>
+            <div className="bg-ds-border h-1 w-[140px] shrink-0 overflow-hidden rounded-[2px]">
+              <div className={`h-full rounded-[2px] ${fill}`} style={{ width: `${(val / 10) * 100}%` }} />
             </div>
-            <span
-              style={{
-                fontSize: "11px",
-                fontWeight: 500,
-                color: text,
-                width: "28px",
-                textAlign: "right",
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              {val.toFixed(1)}
-            </span>
+            <span className={`w-7 text-right text-[11px] font-medium tabular-nums ${text}`}>{val.toFixed(1)}</span>
           </div>
         );
       })}

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Upload } from "lucide-react";
 import type { PhotoRecord } from "@/types/objects";
+import { cn } from "@/lib/utils";
 
 export interface UploadItem {
   id: string;
@@ -63,8 +64,9 @@ export default function OriginalImagePanel({
 
   return (
     <div
-      className="editor-panel"
-      style={{ position: "relative", overflow: "hidden", backgroundColor: "var(--dt-color-canvas)" }}
+      className="editor-panel bg-ds-canvas relative"
+      // inline so it wins over `.editor-panel { overflow-y: auto }` from editor.css
+      style={{ overflow: "hidden" }}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -74,7 +76,7 @@ export default function OriginalImagePanel({
         type="file"
         accept="image/jpeg,image/png,image/webp"
         multiple
-        style={{ display: "none" }}
+        className="hidden"
         onChange={handleFileChange}
       />
 
@@ -82,52 +84,19 @@ export default function OriginalImagePanel({
         /* Empty state */
         <div
           onClick={() => !disabled && inputRef.current?.click()}
-          style={{
-            position: "absolute",
-            inset: "16px",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "12px",
-            border: "2px dashed",
-            borderColor: isDragging ? "#7c3aed" : "var(--dt-color-hairline-strong, #d1d5db)",
-            borderRadius: "12px",
-            cursor: disabled ? "wait" : "pointer",
-            backgroundColor: isDragging ? "rgba(124,58,237,0.06)" : "transparent",
-            transition: "border-color 0.15s, background-color 0.15s",
-          }}
+          className={cn(
+            "absolute inset-4 flex flex-col items-center justify-center gap-3 rounded-[var(--dt-radius-lg)] border-2 border-dashed transition-colors duration-150",
+            isDragging ? "border-ds-primary bg-ds-primary-soft" : "border-ds-border-strong bg-transparent",
+            disabled ? "cursor-wait" : "hover:bg-ds-surface cursor-pointer",
+          )}
         >
-          <Upload
-            style={{
-              width: 36,
-              height: 36,
-              color: isDragging ? "#7c3aed" : "var(--dt-color-steel, #9ca3af)",
-            }}
-          />
+          <Upload className={cn("size-9", isDragging ? "text-ds-primary" : "text-ds-subtle")} />
           {disabled ? (
-            <p style={{ fontSize: "13px", color: "var(--dt-color-steel, #9ca3af)", margin: 0 }}>Tworzenie obiektu…</p>
+            <p className="text-ds-subtle m-0 text-[13px]">Tworzenie obiektu…</p>
           ) : (
-            <div style={{ textAlign: "center" }}>
-              <p
-                style={{
-                  fontSize: "14px",
-                  fontWeight: 500,
-                  color: "var(--dt-color-slate, #4b5563)",
-                  margin: 0,
-                }}
-              >
-                Przeciągnij zdjęcia lub kliknij
-              </p>
-              <p
-                style={{
-                  fontSize: "12px",
-                  color: "var(--dt-color-steel, #9ca3af)",
-                  margin: "4px 0 0 0",
-                }}
-              >
-                JPEG, PNG, WebP · max 10 MB
-              </p>
+            <div className="text-center">
+              <p className="text-ds-text m-0 text-sm font-medium">Przeciągnij zdjęcia lub kliknij</p>
+              <p className="text-ds-subtle mt-1 mb-0 text-xs">JPEG, PNG, WebP · max 10 MB</p>
             </div>
           )}
         </div>
@@ -135,73 +104,33 @@ export default function OriginalImagePanel({
         <>
           {/* Main image */}
           <div
-            style={{
-              position: "absolute",
-              inset: "0 0 52px 0",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "12px",
-              cursor: currentPhoto ? "zoom-in" : "default",
-            }}
+            className={cn(
+              "absolute inset-x-0 top-0 bottom-[52px] flex items-center justify-center p-3",
+              currentPhoto ? "cursor-zoom-in" : "cursor-default",
+            )}
             onClick={() => {
               if (currentPhoto) setLightboxUrl(currentPhoto.originalUrl);
             }}
           >
             {currentPhoto && (
-              <img
-                src={currentPhoto.originalUrl}
-                alt="Oryginał"
-                style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
-              />
+              <img src={currentPhoto.originalUrl} alt="Oryginał" className="max-h-full max-w-full object-contain" />
             )}
           </div>
 
           {/* Thumbnail strip */}
-          <div
-            style={{
-              position: "absolute",
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: "52px",
-              display: "flex",
-              alignItems: "center",
-              gap: "4px",
-              padding: "0 8px",
-              backgroundColor: "rgba(0,0,0,0.03)",
-              borderTop: "1px solid var(--dt-color-hairline)",
-              overflowX: "auto",
-            }}
-          >
+          <div className="border-ds-border bg-ds-surface absolute right-0 bottom-0 left-0 flex h-[52px] items-center gap-1 overflow-x-auto border-t px-2">
             {photos.map((p, i) => (
-              <div
-                key={p.id}
-                style={{
-                  position: "relative",
-                  width: "40px",
-                  height: "40px",
-                  flexShrink: 0,
-                }}
-              >
+              <div key={p.id} className="relative size-10 shrink-0">
                 <div
                   onClick={() => {
                     onSelectIndex(i);
                   }}
-                  style={{
-                    width: "40px",
-                    height: "40px",
-                    borderRadius: "6px",
-                    overflow: "hidden",
-                    cursor: "pointer",
-                    border: i === safeIndex ? "2px solid #7c3aed" : "2px solid transparent",
-                  }}
+                  className={cn(
+                    "size-10 cursor-pointer overflow-hidden rounded-[var(--dt-radius-sm)] border-2",
+                    i === safeIndex ? "border-ds-primary" : "border-transparent",
+                  )}
                 >
-                  <img
-                    src={p.originalUrl}
-                    alt={`Zdjęcie ${i + 1}`}
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
+                  <img src={p.originalUrl} alt={`Zdjęcie ${i + 1}`} className="size-full object-cover" />
                 </div>
                 {onDeletePhoto && (
                   <button
@@ -210,25 +139,7 @@ export default function OriginalImagePanel({
                       onDeletePhoto(p.id);
                     }}
                     title="Usuń zdjęcie"
-                    style={{
-                      position: "absolute",
-                      top: "-4px",
-                      right: "-4px",
-                      width: "14px",
-                      height: "14px",
-                      borderRadius: "50%",
-                      backgroundColor: "#ef4444",
-                      border: "none",
-                      color: "#fff",
-                      fontSize: "9px",
-                      lineHeight: 1,
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      padding: 0,
-                      fontWeight: 700,
-                    }}
+                    className="bg-ds-danger text-ds-on-primary focus-visible:shadow-ds-focus absolute -top-1 -right-1 flex size-3.5 cursor-pointer items-center justify-center rounded-full p-0 text-[9px] leading-none font-bold"
                   >
                     ×
                   </button>
@@ -238,20 +149,7 @@ export default function OriginalImagePanel({
             <button
               onClick={() => inputRef.current?.click()}
               title="Dodaj kolejne zdjęcie"
-              style={{
-                width: "40px",
-                height: "40px",
-                borderRadius: "6px",
-                border: "2px dashed var(--dt-color-hairline-strong, #d1d5db)",
-                backgroundColor: "transparent",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-                fontSize: "18px",
-                color: "var(--dt-color-steel, #9ca3af)",
-                flexShrink: 0,
-              }}
+              className="border-ds-border-strong text-ds-subtle hover:border-ds-primary hover:text-ds-primary focus-visible:shadow-ds-focus flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[var(--dt-radius-sm)] border-2 border-dashed bg-transparent text-lg transition-colors"
             >
               +
             </button>
@@ -259,20 +157,8 @@ export default function OriginalImagePanel({
 
           {/* Drag overlay */}
           {isDragging && (
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: "rgba(124,58,237,0.12)",
-                border: "2px dashed #7c3aed",
-                zIndex: 10,
-                pointerEvents: "none",
-              }}
-            >
-              <p style={{ fontSize: "14px", fontWeight: 600, color: "#7c3aed" }}>Upuść zdjęcia</p>
+            <div className="border-ds-primary bg-ds-primary-soft/80 pointer-events-none absolute inset-0 z-10 flex items-center justify-center border-2 border-dashed">
+              <p className="text-ds-primary text-sm font-semibold">Upuść zdjęcia</p>
             </div>
           )}
         </>
@@ -281,54 +167,21 @@ export default function OriginalImagePanel({
       {/* Upload progress overlay */}
       {uploads.length > 0 && (
         <div
-          style={{
-            position: "absolute",
-            bottom: hasPhotos ? "52px" : "0",
-            left: 0,
-            right: 0,
-            padding: "8px 12px",
-            backgroundColor: "rgba(15,15,35,0.87)",
-            backdropFilter: "blur(4px)",
-          }}
+          className={cn(
+            "bg-ds-night/90 absolute right-0 left-0 px-3 py-2 backdrop-blur-[4px]",
+            hasPhotos ? "bottom-[52px]" : "bottom-0",
+          )}
         >
           {uploads.map((u) => (
-            <div key={u.id} style={{ marginBottom: "4px" }}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  fontSize: "11px",
-                  color: "#fff",
-                  marginBottom: "3px",
-                }}
-              >
-                <span
-                  style={{
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    maxWidth: "80%",
-                  }}
-                >
-                  {u.name}
-                </span>
+            <div key={u.id} className="mb-1">
+              <div className="text-ds-on-night mb-[3px] flex justify-between text-[11px]">
+                <span className="max-w-[80%] truncate">{u.name}</span>
                 <span>{u.progress}%</span>
               </div>
-              <div
-                style={{
-                  height: "2px",
-                  backgroundColor: "rgba(255,255,255,0.15)",
-                  borderRadius: "1px",
-                }}
-              >
+              <div className="bg-ds-on-night/20 h-0.5 rounded-[1px]">
                 <div
-                  style={{
-                    width: `${u.progress}%`,
-                    height: "100%",
-                    backgroundColor: "#7c3aed",
-                    borderRadius: "1px",
-                    transition: "width 0.1s",
-                  }}
+                  className="bg-ds-accent h-full rounded-[1px] transition-[width] duration-100"
+                  style={{ width: `${u.progress}%` }}
                 />
               </div>
             </div>
@@ -342,21 +195,12 @@ export default function OriginalImagePanel({
           onClick={() => {
             setLightboxUrl(null);
           }}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            backgroundColor: "rgba(0,0,0,0.9)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "zoom-out",
-          }}
+          className="bg-ds-ink/90 fixed inset-0 z-[9999] flex cursor-zoom-out items-center justify-center"
         >
           <img
             src={lightboxUrl}
             alt="Podgląd zdjęcia"
-            style={{ maxWidth: "90vw", maxHeight: "90vh", objectFit: "contain" }}
+            className="shadow-ds-4 max-h-[90vh] max-w-[90vw] object-contain"
             onClick={(e) => {
               e.stopPropagation();
             }}
@@ -365,17 +209,7 @@ export default function OriginalImagePanel({
             onClick={() => {
               setLightboxUrl(null);
             }}
-            style={{
-              position: "absolute",
-              top: "20px",
-              right: "24px",
-              background: "none",
-              border: "none",
-              color: "#fff",
-              fontSize: "28px",
-              cursor: "pointer",
-              lineHeight: 1,
-            }}
+            className="text-ds-on-night focus-visible:shadow-ds-focus absolute top-5 right-6 cursor-pointer bg-transparent text-[28px] leading-none"
           >
             ×
           </button>

@@ -1,4 +1,8 @@
 import { useId, useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { FieldHint, Label, Textarea } from "@/components/ui/field";
 import {
   COMMENT_MAX,
   OTHER_COMMENT_MIN,
@@ -20,7 +24,6 @@ interface Props {
 
 /** US-02 (#15): pick a reason (+ comment, required for "other") and report a style. */
 export function ReportStyleDialog({ styleId, styleName, onClose, onDone }: Props) {
-  const titleId = useId();
   const commentId = useId();
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [comment, setComment] = useState("");
@@ -71,75 +74,68 @@ export function ReportStyleDialog({ styleId, styleName, onClose, onDone }: Props
   const commentLength = cpLength(comment.trim());
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6 text-white shadow-xl"
-      >
-        <h2 id={titleId} className="mb-1 text-lg font-semibold">
-          Zgłoś styl
-        </h2>
-        <p className="mb-4 text-sm text-white/60">{styleName}</p>
-
-        <fieldset className="mb-4 flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">Powód</legend>
-          {REPORT_REASONS.map((value) => (
-            <label key={value} className="flex items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="report-reason"
-                value={value}
-                checked={reason === value}
-                onChange={() => {
-                  setReason(value);
-                  setError(null);
-                }}
-              />
-              {REPORT_REASON_LABELS[value]}
-            </label>
-          ))}
-        </fieldset>
-
-        <label htmlFor={commentId} className="mb-1 block text-sm font-medium">
-          Komentarz {reason === "other" ? `(wymagany, min. ${OTHER_COMMENT_MIN} znaków)` : "(opcjonalnie)"}
-        </label>
-        <textarea
-          id={commentId}
-          value={comment}
-          onChange={(e) => {
-            setComment(e.target.value);
-          }}
-          rows={3}
-          className="w-full rounded-lg border border-white/10 bg-white/5 p-2 text-sm"
-        />
-        <p className="mt-1 text-right text-xs text-white/40">
-          {commentLength}/{COMMENT_MAX}
-        </p>
-
-        {error && (
-          <p role="alert" className="mt-2 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">
-            {error}
-          </p>
-        )}
-
-        <div className="mt-4 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-white/70">
+    <Dialog
+      title="Zgłoś styl"
+      description={styleName}
+      onClose={onClose}
+      footer={
+        <>
+          <Button type="button" variant="ghost" onClick={onClose}>
             Anuluj
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="danger"
             onClick={() => {
               void submit();
             }}
             disabled={sending}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium disabled:opacity-50"
           >
             {sending ? "Wysyłanie…" : "Wyślij zgłoszenie"}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </>
+      }
+    >
+      <fieldset className="mb-4 flex flex-col gap-2">
+        <legend className="text-ds-ink mb-2 text-sm font-medium">Powód</legend>
+        {REPORT_REASONS.map((value) => (
+          <label key={value} className="text-ds-text flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name="report-reason"
+              value={value}
+              checked={reason === value}
+              onChange={() => {
+                setReason(value);
+                setError(null);
+              }}
+              className="accent-ds-primary focus-visible:shadow-ds-focus size-4 focus-visible:outline-none"
+            />
+            {REPORT_REASON_LABELS[value]}
+          </label>
+        ))}
+      </fieldset>
+
+      <Label htmlFor={commentId}>
+        Komentarz {reason === "other" ? `(wymagany, min. ${OTHER_COMMENT_MIN} znaków)` : "(opcjonalnie)"}
+      </Label>
+      <Textarea
+        id={commentId}
+        value={comment}
+        onChange={(e) => {
+          setComment(e.target.value);
+        }}
+        rows={3}
+      />
+      <FieldHint className="text-right">
+        {commentLength}/{COMMENT_MAX}
+      </FieldHint>
+
+      {error && (
+        <Alert role="alert" tone="danger" className="mt-2 px-3 py-2">
+          {error}
+        </Alert>
+      )}
+    </Dialog>
   );
 }

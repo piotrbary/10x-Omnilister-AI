@@ -7,39 +7,14 @@ const GUARDRAILS = [
 
 export default function GuardrailBox() {
   return (
-    <div
-      style={{
-        marginTop: "16px",
-        padding: "14px",
-        borderRadius: "var(--dt-radius-lg)",
-        border: "1px solid rgba(255,255,255,0.10)",
-        backgroundColor: "rgba(255,255,255,0.05)",
-      }}
-    >
-      <p
-        style={{
-          fontSize: "12px",
-          fontWeight: 600,
-          color: "var(--dt-color-on-dark-muted)",
-          marginBottom: "8px",
-          textTransform: "uppercase",
-          letterSpacing: "0.05em",
-        }}
-      >
+    <div className="border-ds-border bg-ds-surface mt-4 rounded-[var(--dt-radius-lg)] border p-3.5">
+      <p className="text-ds-muted mb-2 text-xs font-semibold tracking-[0.05em] uppercase">
         Zasady rzetelnego ogłoszenia
       </p>
-      <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "6px" }}>
+      <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
         {GUARDRAILS.map((rule) => (
-          <li
-            key={rule}
-            style={{
-              fontSize: "12px",
-              color: "var(--dt-color-on-dark-muted)",
-              paddingLeft: "12px",
-              position: "relative",
-            }}
-          >
-            <span style={{ position: "absolute", left: 0 }}>·</span>
+          <li key={rule} className="text-ds-text relative pl-3 text-xs">
+            <span className="absolute left-0">·</span>
             {rule}
           </li>
         ))}

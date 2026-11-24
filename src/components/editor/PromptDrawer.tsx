@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { X, BookmarkPlus, RefreshCw } from "lucide-react";
 import type { ObjectCategory } from "@/lib/config";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/field";
 
 interface StyleEntry {
   id: string;
@@ -67,79 +69,32 @@ export default function PromptDrawer({ open, category, currentPrompt, onClose, o
 
   if (!open) return null;
 
+  const iconButtonClass =
+    "flex cursor-pointer rounded-[var(--dt-radius-sm)] p-0.5 text-ds-subtle transition-colors hover:bg-ds-surface hover:text-ds-ink focus-visible:shadow-ds-focus";
+
   return (
     <>
       {/* Backdrop */}
-      <div style={{ position: "fixed", inset: 0, zIndex: 200 }} onClick={onClose} />
+      <div className="fixed inset-0 z-[200]" onClick={onClose} />
 
       {/* Drawer */}
-      <div
-        style={{
-          position: "fixed",
-          top: 0,
-          right: 0,
-          bottom: 0,
-          width: "280px",
-          zIndex: 201,
-          backgroundColor: "var(--dt-color-brand-navy)",
-          borderLeft: "1px solid rgba(255,255,255,0.08)",
-          display: "flex",
-          flexDirection: "column",
-          boxShadow: "-4px 0 32px rgba(0,0,0,0.4)",
-        }}
-      >
+      <div className="border-ds-border bg-ds-canvas shadow-ds-3 fixed top-0 right-0 bottom-0 z-[201] flex w-[280px] flex-col border-l">
         {/* Header */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            padding: "12px 14px",
-            borderBottom: "1px solid rgba(255,255,255,0.08)",
-            gap: "8px",
-          }}
-        >
-          <span style={{ flex: 1, fontSize: "13px", fontWeight: 600, color: "rgba(255,255,255,0.8)" }}>
-            Moje style / prompty
-          </span>
-          <button
-            onClick={() => void loadStyles()}
-            title="Odśwież"
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              color: "rgba(255,255,255,0.35)",
-              display: "flex",
-              padding: "2px",
-            }}
-          >
+        <div className="border-ds-border flex items-center gap-2 border-b px-3.5 py-3">
+          <span className="text-ds-ink flex-1 text-[13px] font-semibold">Moje style / prompty</span>
+          <button onClick={() => void loadStyles()} title="Odśwież" className={iconButtonClass}>
             <RefreshCw size={13} />
           </button>
-          <button
-            onClick={onClose}
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              color: "rgba(255,255,255,0.35)",
-              display: "flex",
-              padding: "2px",
-            }}
-          >
+          <button onClick={onClose} className={iconButtonClass}>
             <X size={15} />
           </button>
         </div>
 
         {/* Save current prompt */}
-        <div
-          style={{
-            padding: "10px 12px",
-            borderBottom: "1px solid rgba(255,255,255,0.06)",
-          }}
-        >
+        <div className="border-ds-border border-b px-3 py-2.5">
           {showSaveForm ? (
-            <div style={{ display: "flex", gap: "6px" }}>
-              <input
+            <div className="flex gap-1.5">
+              <Input
                 autoFocus
                 value={saveName}
                 onChange={(e) => {
@@ -150,34 +105,16 @@ export default function PromptDrawer({ open, category, currentPrompt, onClose, o
                   if (e.key === "Escape") setShowSaveForm(false);
                 }}
                 placeholder="Nazwa stylu…"
-                style={{
-                  flex: 1,
-                  padding: "5px 8px",
-                  borderRadius: "6px",
-                  border: "1px solid rgba(255,255,255,0.15)",
-                  backgroundColor: "rgba(255,255,255,0.08)",
-                  color: "#fff",
-                  fontSize: "12px",
-                  outline: "none",
-                }}
+                className="h-8 flex-1 px-2 py-1 text-xs"
               />
-              <button
+              <Button
+                size="sm"
                 onClick={() => void handleSave()}
                 disabled={!saveName.trim() || saving}
-                style={{
-                  padding: "5px 10px",
-                  borderRadius: "6px",
-                  border: "none",
-                  backgroundColor: !saveName.trim() || saving ? "rgba(124,58,237,0.25)" : "#7c3aed",
-                  color: !saveName.trim() || saving ? "rgba(255,255,255,0.3)" : "#fff",
-                  fontSize: "11px",
-                  fontWeight: 600,
-                  cursor: !saveName.trim() || saving ? "not-allowed" : "pointer",
-                  whiteSpace: "nowrap",
-                }}
+                className="h-8 px-2.5 text-[11px] font-semibold"
               >
                 {saving ? "…" : "Zapisz"}
-              </button>
+              </Button>
             </div>
           ) : (
             <button
@@ -185,20 +122,7 @@ export default function PromptDrawer({ open, category, currentPrompt, onClose, o
                 setShowSaveForm(true);
               }}
               disabled={!currentPrompt.trim()}
-              style={{
-                width: "100%",
-                padding: "6px 10px",
-                borderRadius: "6px",
-                border: "1px dashed rgba(255,255,255,0.15)",
-                background: "none",
-                color: "rgba(255,255,255,0.45)",
-                fontSize: "12px",
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                cursor: currentPrompt.trim() ? "pointer" : "not-allowed",
-                opacity: currentPrompt.trim() ? 1 : 0.4,
-              }}
+              className="border-ds-border-strong text-ds-muted hover:bg-ds-surface hover:text-ds-ink focus-visible:shadow-ds-focus flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--dt-radius-sm)] border border-dashed px-2.5 py-1.5 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
             >
               <BookmarkPlus size={13} /> Zapisz aktualny prompt jako styl
             </button>
@@ -206,30 +130,10 @@ export default function PromptDrawer({ open, category, currentPrompt, onClose, o
         </div>
 
         {/* Style list */}
-        <div style={{ flex: 1, overflowY: "auto" }}>
-          {loading && (
-            <p
-              style={{
-                fontSize: "12px",
-                color: "rgba(255,255,255,0.3)",
-                textAlign: "center",
-                padding: "24px 16px",
-                margin: 0,
-              }}
-            >
-              Ładowanie…
-            </p>
-          )}
+        <div className="flex-1 overflow-y-auto">
+          {loading && <p className="text-ds-subtle m-0 px-4 py-6 text-center text-xs">Ładowanie…</p>}
           {!loading && styles.length === 0 && (
-            <p
-              style={{
-                fontSize: "12px",
-                color: "rgba(255,255,255,0.3)",
-                textAlign: "center",
-                padding: "24px 16px",
-                margin: 0,
-              }}
-            >
+            <p className="text-ds-subtle m-0 px-4 py-6 text-center text-xs">
               Brak stylów dla tej kategorii. Wpisz prompt w edytorze i użyj przycisku powyżej.
             </p>
           )}
@@ -241,45 +145,17 @@ export default function PromptDrawer({ open, category, currentPrompt, onClose, o
                   onApply(s.prompt);
                   onClose();
                 }}
-                style={{
-                  width: "100%",
-                  padding: "9px 12px",
-                  borderBottom: "1px solid rgba(255,255,255,0.04)",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  display: "block",
-                }}
+                className="border-ds-border/60 hover:bg-ds-surface focus-visible:shadow-ds-focus block w-full cursor-pointer border-b px-3 py-[9px] text-left transition-colors"
               >
-                <div
-                  style={{
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    color: "rgba(255,255,255,0.75)",
-                    marginBottom: "2px",
-                  }}
-                >
-                  {s.name}
-                </div>
-                <div
-                  style={{
-                    fontSize: "11px",
-                    color: "rgba(255,255,255,0.3)",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {s.description ?? s.prompt}
-                </div>
+                <div className="text-ds-ink mb-0.5 text-xs font-semibold">{s.name}</div>
+                <div className="text-ds-subtle truncate text-[11px]">{s.description ?? s.prompt}</div>
               </button>
             ))}
         </div>
 
         {/* Footer */}
-        <div style={{ padding: "10px 12px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-          <a href="/styles" style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", textDecoration: "none" }}>
+        <div className="border-ds-border border-t px-3 py-2.5">
+          <a href="/styles" className="text-ds-primary text-[11px] no-underline hover:underline">
             Zarządzaj wszystkimi stylami →
           </a>
         </div>

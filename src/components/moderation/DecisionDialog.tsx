@@ -1,4 +1,8 @@
 import { useId, useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { FieldHint, Label, Textarea } from "@/components/ui/field";
 import { DecisionInput, NOTE_HIDE_MIN, NOTE_MAX } from "@/lib/style-moderation";
 import { cpLength } from "@/lib/text";
 import type { QueueItem } from "@/lib/moderation-queue";
@@ -21,7 +25,6 @@ const COPY: Record<DecisionAction, { title: string; submit: string; noteLabel: s
 
 /** US-04 (#17): confirm a moderator decision with a note; sends the item's version. */
 export function DecisionDialog({ item, action, onClose, onDone }: Props) {
-  const titleId = useId();
   const noteId = useId();
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -59,58 +62,46 @@ export function DecisionDialog({ item, action, onClose, onDone }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6 text-white shadow-xl"
-      >
-        <h2 id={titleId} className="mb-1 text-lg font-semibold">
-          {copy.title}
-        </h2>
-        <p className="mb-4 text-sm text-white/60">{item.name}</p>
-
-        <label htmlFor={noteId} className="mb-1 block text-sm font-medium">
-          {copy.noteLabel}
-        </label>
-        <textarea
-          id={noteId}
-          value={note}
-          onChange={(e) => {
-            setNote(e.target.value);
-          }}
-          rows={4}
-          className="w-full rounded-lg border border-white/10 bg-white/5 p-2 text-sm"
-        />
-        <p className="mt-1 text-right text-xs text-white/40">
-          {cpLength(note.trim())}/{NOTE_MAX}
-        </p>
-
-        {error && (
-          <p role="alert" className="mt-2 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">
-            {error}
-          </p>
-        )}
-
-        <div className="mt-4 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-white/70">
+    <Dialog
+      title={copy.title}
+      description={item.name}
+      onClose={onClose}
+      footer={
+        <>
+          <Button type="button" variant="ghost" onClick={onClose}>
             Anuluj
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={action === "hide" ? "danger" : "success"}
             onClick={() => {
               void submit();
             }}
             disabled={sending}
-            className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 ${
-              action === "hide" ? "bg-red-600" : "bg-emerald-600"
-            }`}
           >
             {sending ? "Zapisywanie…" : copy.submit}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </>
+      }
+    >
+      <Label htmlFor={noteId}>{copy.noteLabel}</Label>
+      <Textarea
+        id={noteId}
+        value={note}
+        onChange={(e) => {
+          setNote(e.target.value);
+        }}
+        rows={4}
+      />
+      <FieldHint className="text-right">
+        {cpLength(note.trim())}/{NOTE_MAX}
+      </FieldHint>
+
+      {error && (
+        <Alert role="alert" tone="danger" className="mt-2 px-3 py-2">
+          {error}
+        </Alert>
+      )}
+    </Dialog>
   );
 }

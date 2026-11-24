@@ -1,0 +1,20 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PageHeader } from "@/components/ui/page-header";
+import { StyleGuide } from "@/components/design-system/StyleGuide";
+
+// Living style guide of the Omnilister Design System (Design.md). Public, read-only.
+---
+
+<Layout title="Design system — Omnilister AI">
+  <div class="bg-ds-surface text-ds-text min-h-screen p-6">
+    <main class="mx-auto max-w-6xl">
+      <PageHeader
+        title="Omnilister Design System"
+        back={{ href: "/", label: "Omnilister AI" }}
+        description="Tokeny, komponenty i wzorce aplikacji. Źródło: Design.md i src/styles/design-tokens.css."
+      />
+      <StyleGuide client:load />
+    </main>
+  </div>
+</Layout>

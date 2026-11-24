@@ -2,7 +2,6 @@
 @import "tw-animate-css";
 @import "./design-tokens.css";
 
-@custom-variant dark (&:is(.dark *));
 
 /*
  * shadcn/ui compatibility layer.
@@ -64,40 +63,6 @@
   --sidebar-ring:           var(--dt-color-primary);
 }
 
-.dark {
-  --background:             oklch(0.14 0 0);
-  --foreground:             oklch(0.97 0 0);
-  --card:                   oklch(0.18 0 0);
-  --card-foreground:        oklch(0.97 0 0);
-  --popover:                oklch(0.18 0 0);
-  --popover-foreground:     oklch(0.97 0 0);
-  --primary:                oklch(0.68 0.18 277);
-  --primary-foreground:     oklch(0.99 0 0);
-  --secondary:              oklch(0.22 0 0);
-  --secondary-foreground:   oklch(0.97 0 0);
-  --muted:                  oklch(0.22 0 0);
-  --muted-foreground:       oklch(0.65 0.007 80);
-  --accent:                 oklch(0.25 0.04 280);
-  --accent-foreground:      oklch(0.97 0 0);
-  --destructive:            oklch(0.65 0.20 25);
-  --border:                 oklch(1 0 0 / 10%);
-  --input:                  oklch(1 0 0 / 15%);
-  --ring:                   oklch(0.68 0.18 277);
-  --chart-1:                oklch(0.68 0.18 277);
-  --chart-2:                oklch(0.70 0.18 145);
-  --chart-3:                oklch(0.70 0.15 250);
-  --chart-4:                oklch(0.75 0.18 60);
-  --chart-5:                oklch(0.65 0.20 340);
-  --sidebar:                oklch(0.18 0 0);
-  --sidebar-foreground:     oklch(0.97 0 0);
-  --sidebar-primary:        oklch(0.68 0.18 277);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent:         oklch(0.25 0.04 280);
-  --sidebar-accent-foreground: oklch(0.97 0 0);
-  --sidebar-border:         oklch(1 0 0 / 10%);
-  --sidebar-ring:           oklch(0.68 0.18 277);
-}
-
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 4px);
@@ -135,7 +100,46 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Design token utilities available as Tailwind classes */
+  /* ── Omnilister Design System utilities (use these; see Design.md) ──
+     bg-ds-*, text-ds-*, border-ds-*, ring-ds-*, shadow-ds-* */
+  --color-ds-canvas: var(--dt-color-canvas);
+  --color-ds-surface: var(--dt-color-surface);
+  --color-ds-surface-soft: var(--dt-color-surface-soft);
+  --color-ds-border: var(--dt-color-border);
+  --color-ds-border-strong: var(--dt-color-border-strong);
+  --color-ds-ink: var(--dt-color-text-strong);
+  --color-ds-text: var(--dt-color-text);
+  --color-ds-muted: var(--dt-color-text-muted);
+  --color-ds-subtle: var(--dt-color-text-subtle);
+  --color-ds-disabled: var(--dt-color-muted);
+  --color-ds-primary: var(--dt-color-primary);
+  --color-ds-primary-hover: var(--dt-color-primary-pressed);
+  --color-ds-primary-soft: var(--dt-color-tint-lavender);
+  --color-ds-on-primary: var(--dt-color-on-dark);
+  --color-ds-accent: var(--dt-color-accent);
+  --color-ds-night: var(--dt-color-brand-navy);
+  --color-ds-on-night: var(--dt-color-on-dark);
+  --color-ds-on-night-muted: var(--dt-color-on-dark-muted);
+  --color-ds-success: var(--dt-color-success);
+  --color-ds-success-soft: var(--dt-color-success-soft);
+  --color-ds-warning: var(--dt-color-warning);
+  --color-ds-warning-soft: var(--dt-color-warning-soft);
+  --color-ds-danger: var(--dt-color-error);
+  --color-ds-danger-soft: var(--dt-color-error-soft);
+  --color-ds-info: var(--dt-color-info);
+  --color-ds-info-soft: var(--dt-color-info-soft);
+  --color-ds-tint-sky: var(--dt-color-tint-sky);
+  --color-ds-tint-mint: var(--dt-color-tint-mint);
+  --color-ds-tint-peach: var(--dt-color-tint-peach);
+  --color-ds-tint-rose: var(--dt-color-tint-rose);
+  --color-ds-tint-yellow: var(--dt-color-tint-yellow);
+  --shadow-ds-1: var(--dt-shadow-1);
+  --shadow-ds-2: var(--dt-shadow-2);
+  --shadow-ds-3: var(--dt-shadow-3);
+  --shadow-ds-4: var(--dt-shadow-4);
+  --shadow-ds-focus: var(--dt-focus-ring);
+
+  /* Legacy names still used by older screens */
   --color-brand-navy: var(--dt-color-brand-navy);
   --color-on-dark: var(--dt-color-on-dark);
   --color-charcoal: var(--dt-color-charcoal);
@@ -172,9 +176,6 @@
 @utility card-tint-yellow { background-color: var(--dt-color-tint-yellow); }
 @utility card-tint-yellow-bold { background-color: var(--dt-color-tint-yellow-bold); }
 
-@utility bg-cosmic {
-  background-image: linear-gradient(to bottom, #0a0e1a, #0f1529, #0a0e1a);
-}
 
 @layer base {
   * {
@@ -182,6 +183,12 @@
   }
   body {
     font-family: var(--dt-font-family);
-    @apply bg-background text-foreground;
+    font-size: var(--dt-text-body-sm-size);
+    line-height: var(--dt-text-body-sm-lh);
+    @apply bg-ds-surface text-ds-text antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--dt-color-focus);
+    outline-offset: 2px;
   }
 }

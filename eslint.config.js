@@ -94,6 +94,12 @@ export default tseslint.config(
   ...eslintPluginAstro.configs["flat/jsx-a11y-recommended"],
   astroConfig,
   eslintPluginPrettier,
+  // Plain Node scripts (e.g. scripts/check-design-system.mjs): no TS project, Node globals.
+  {
+    files: ["scripts/**/*.mjs"],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { process: "readonly", console: "readonly", URL: "readonly" } },
+  },
   // Lint debt baseline (2026-11-23): these rules had 72 pre-existing violations in app code
   // the day CI lint was first switched on for `main`. Downgraded to warnings so the gate is
   // green and NEW code can't add errors of other kinds; tracked for removal in the GitHub issue

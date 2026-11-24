@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { transformErrorMessage } from "@/lib/transform-errors";
 import type { ObjectCategory } from "@/lib/config";
+import { Button } from "@/components/ui/button";
+import { FieldHint, Input, Label, Textarea } from "@/components/ui/field";
 
 interface CreatedStyle {
   id: string;
@@ -76,10 +78,10 @@ export function StyleForm({ category, initialPrompt = "", onSuccess, onCancel }:
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-white/60">
-          Style name <span className="text-red-400">*</span>
-        </label>
-        <input
+        <Label className="mb-0">
+          Style name <span className="text-ds-danger">*</span>
+        </Label>
+        <Input
           type="text"
           value={name}
           onChange={(e) => {
@@ -88,22 +90,21 @@ export function StyleForm({ category, initialPrompt = "", onSuccess, onCancel }:
           maxLength={80}
           required
           placeholder="e.g. Moody Studio"
-          className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder-white/30 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:outline-none"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className="text-xs font-medium text-white/60">Category</span>
-        <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white/50">
+        <span className="text-ds-ink text-sm font-medium">Category</span>
+        <div className="border-ds-border bg-ds-surface text-ds-muted rounded-[var(--dt-radius-md)] border px-3 py-2 text-sm">
           {CATEGORY_LABELS[category]}
         </div>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-white/60">
-          Prompt <span className="text-red-400">*</span>
-        </label>
-        <textarea
+        <Label className="mb-0">
+          Prompt <span className="text-ds-danger">*</span>
+        </Label>
+        <Textarea
           value={prompt}
           onChange={(e) => {
             setPrompt(e.target.value);
@@ -113,16 +114,16 @@ export function StyleForm({ category, initialPrompt = "", onSuccess, onCancel }:
           required
           rows={4}
           placeholder="Describe the visual transformation style…"
-          className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/30 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:outline-none"
+          className="resize-none"
         />
-        <span className="text-xs text-white/30">{prompt.length}/2000</span>
+        <FieldHint className="mt-0">{prompt.length}/2000</FieldHint>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-white/60">
-          Description <span className="font-normal">(optional)</span>
-        </label>
-        <textarea
+        <Label className="mb-0">
+          Description <span className="text-ds-muted font-normal">(optional)</span>
+        </Label>
+        <Textarea
           value={description}
           onChange={(e) => {
             setDescription(e.target.value);
@@ -130,7 +131,7 @@ export function StyleForm({ category, initialPrompt = "", onSuccess, onCancel }:
           maxLength={300}
           rows={2}
           placeholder="Short description shown on style cards…"
-          className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/30 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:outline-none"
+          className="resize-none"
         />
       </div>
 
@@ -141,27 +142,25 @@ export function StyleForm({ category, initialPrompt = "", onSuccess, onCancel }:
           onChange={(e) => {
             setIsPublic(e.target.checked);
           }}
-          className="size-4 rounded border-white/20 bg-white/10 accent-purple-500"
+          className="accent-ds-primary focus-visible:shadow-ds-focus size-4 rounded focus-visible:outline-none"
         />
-        <span className="text-sm text-white/80">Make public — share with all users</span>
+        <span className="text-ds-text text-sm">Make public — share with all users</span>
       </label>
 
       {error && (
-        <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{error}</p>
+        <p className="border-ds-danger/25 bg-ds-danger-soft text-ds-danger rounded-[var(--dt-radius-md)] border px-4 py-3 text-sm">
+          {error}
+        </p>
       )}
 
       <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-purple-500 disabled:opacity-50"
-        >
+        <Button type="submit" variant="primary" disabled={loading}>
           {loading ? "Saving…" : "Save style"}
-        </button>
+        </Button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="text-sm text-white/50 hover:text-white">
+          <Button type="button" variant="ghost" onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         )}
       </div>
     </form>

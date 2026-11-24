@@ -198,6 +198,16 @@ npm run deploy
 Ustaw `SUPABASE_URL`, `SUPABASE_KEY` i `OPENROUTER_API_KEY` jako sekrety w Cloudflare
 (`npx wrangler secret put <NAME>`).
 
+W praktyce produkcja jest obsługiwana przez GitHub Actions:
+
+| Co | Jak |
+|---|---|
+| Deploy | automatycznie po merge do `main` (`deploy.yml`) |
+| Migracje bazy | ręcznie: *Migrate production DB*, najpierw `dry_run` (`migrate.yml`) |
+| Rollback | *Rollback production* (`rollback.yml`), procedura: [docs/rollback.md](docs/rollback.md) |
+
+Wersje i zmiany: [CHANGELOG.md](CHANGELOG.md). Bezpieczeństwo: [security-notes.md](security-notes.md).
+
 ## CI/CD — AI Code Review (10xChampion)
 
 Repozytorium ma trzy workflowy GitHub Actions: **Tests**, **CI** i **AI Code Review**.

@@ -1,0 +1,68 @@
+name: Rollback production
+
+# Rolls the Cloudflare Worker back to an earlier version without a rebuild.
+# Runbook: docs/rollback.md. Code only: database migrations are NOT reverted.
+#
+#   mode = list      → prints the recent deployments and version ids (changes nothing)
+#   mode = rollback  → version_id empty = the version uploaded before the latest one
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "list = show versions, rollback = switch traffic"
+        type: choice
+        options: [list, rollback]
+        default: list
+      version_id:
+        description: "Version id from 'list' (empty = previous version)"
+        type: string
+        required: false
+      reason:
+        description: "Why (stored as the deployment message)"
+        type: string
+        required: false
+        default: "manual rollback"
+
+permissions:
+  contents: read
+
+# Never race a deploy or another rollback.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate inputs
+        env:
+          VERSION_ID: ${{ inputs.version_id }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          if [ -n "$VERSION_ID" ] && ! [[ "$VERSION_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
+            echo "::error::version_id must be a version UUID from 'list'"; exit 1
+          fi
+          if ! [[ "$REASON" =~ ^[A-Za-z0-9\ ._#:-]{0,100}$ ]]; then
+            echo "::error::reason: letters, digits, spaces and . _ # : - only (max 100)"; exit 1
+          fi
+      - name: List deployments and versions
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deployments list
+      - name: Roll back
+        if: ${{ inputs.mode == 'rollback' }}
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: rollback ${{ inputs.version_id }} --message "${{ inputs.reason }}"
+      - name: Smoke check
+        if: ${{ inputs.mode == 'rollback' }}
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" https://omnilister-ai.peter-be-cloud.workers.dev/)
+          echo "GET / → $code"
+          [ "$code" = "200" ]

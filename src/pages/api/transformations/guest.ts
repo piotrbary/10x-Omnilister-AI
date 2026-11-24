@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { buildPrompt } from "@/lib/transformation-styles";
 import { generateFull } from "@/lib/openrouter-images";
-import { aiConfig } from "@/lib/config";
+import { aiConfig, TRANSFORMATION_MODELS } from "@/lib/config";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -22,7 +22,10 @@ function uint8ArrayToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-// ponytail: no auth check — unauthenticated transforms. Add IP rate limiting if abuse occurs.
+// No auth by design (guest editor). Cost guard: only image-output models from the UI's
+// allowlist are accepted, so a caller cannot pick an arbitrary (expensive) model.
+// Rate limiting is an open item — see security-notes.md.
+const GUEST_MODELS = new Set(TRANSFORMATION_MODELS.filter((m) => m.supportsImageOutput).map((m) => m.id));
 export const POST: APIRoute = async (context) => {
   try {
     const body = (await context.request.json()) as {
@@ -37,13 +40,18 @@ export const POST: APIRoute = async (context) => {
       return json({ error: "Missing required fields: imageBase64, mimeType, style_name" }, 400);
     }
 
+    const model = body.model ?? aiConfig.transformationModel;
+    if (!GUEST_MODELS.has(model)) {
+      return json({ error: "unsupported_model" }, 400);
+    }
+
     const imageBytes = base64ToUint8Array(body.imageBase64);
     const prompt = buildPrompt(body.style_name, body.custom_prompt);
-    const model = body.model ?? aiConfig.transformationModel;
 
     const { buffer } = await generateFull(imageBytes, prompt, body.mimeType, [], model);
     return json({ result_base64: uint8ArrayToBase64(buffer) });
   } catch (err) {
-    return json({ error: err instanceof Error ? err.message : "Transform failed" }, 500);
+    console.error("guest transform failed", err);
+    return json({ error: "Transform failed" }, 500); // never echo provider / internal messages
   }
 };

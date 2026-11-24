@@ -27,3 +27,16 @@ describe("guest transform endpoint — Risk #5 cost boundary", () => {
     expect(data.error).toMatch(/imageBase64/);
   });
 });
+
+describe("guest transform endpoint — model allowlist (security-notes.md)", () => {
+  it.each(["openai/o1-pro", "anthropic/claude-sonnet-4-6", ""])(
+    "rejects model %j before any provider call",
+    async (model) => {
+      const res = await POST(
+        makeContext({ imageBase64: "iVBORw0KGgo=", mimeType: "image/png", style_name: "studio", model }),
+      );
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: "unsupported_model" });
+    },
+  );
+});

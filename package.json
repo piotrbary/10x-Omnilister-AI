@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check && tsc --noEmit",
+    "db:types": "supabase gen types typescript --local | prettier --no-config --no-semi --print-width 80 --parser typescript > src/types/database.generated.ts",
     "test": "vitest run",
     "test:unit": "vitest run --config vitest.config.unit.ts",
     "test:contract": "vitest run --config vitest.config.contract.ts",

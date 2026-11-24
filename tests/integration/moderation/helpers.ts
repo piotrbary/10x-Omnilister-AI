@@ -3,6 +3,7 @@ import { POST as reportHandler } from "@/pages/api/styles/[styleId]/report";
 import { GET as listStylesHandler } from "@/pages/api/styles/index";
 import { GET as queueHandler } from "@/pages/api/moderation/queue";
 import type { QueueResponse } from "@/lib/moderation-queue";
+import { POST as decisionHandler } from "@/pages/api/moderation/styles/[styleId]/decision";
 import { cookieHeaderFor, signInAs, TEST_USERS, uniqueId, withSql, type TestUser } from "../setup";
 
 // Shared fixtures for the style-moderation integration tests (epic E-01).
@@ -104,6 +105,24 @@ export async function queueViaApi(who: TestUser | null, query = "") {
       return JSON.parse(this.raw) as QueueResponse & { error?: string };
     },
   };
+}
+
+/** Calls POST /api/moderation/styles/[styleId]/decision through the real handler with a real session. */
+export async function decideViaApi(who: TestUser | null, styleId: string, body: unknown, rawBody?: string) {
+  const headers = new Headers({ "Content-Type": "application/json" });
+  if (who) headers.set("Cookie", await cookieHeaderFor(who));
+  const request = new Request(`http://localhost/api/moderation/styles/${styleId}/decision`, {
+    method: "POST",
+    headers,
+    body: rawBody ?? JSON.stringify(body),
+  });
+  const res = await decisionHandler({
+    request,
+    params: { styleId },
+    cookies: noopCookies,
+    locals: who ? { user: { id: TEST_USERS[who].id }, role: who === "M" ? "moderator" : "user" } : { user: null },
+  } as unknown as APIContext);
+  return { status: res.status, body: (await res.json()) as Record<string, unknown> };
 }
 
 /** Ground truth straight from the DB (bypasses RLS). */

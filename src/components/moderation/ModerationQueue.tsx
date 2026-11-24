@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { REPORT_REASON_LABELS } from "@/lib/style-moderation";
+import { moderatorActions, REPORT_REASON_LABELS } from "@/lib/style-moderation";
 import type { QueueItem, QueueResponse, QueueStatus } from "@/lib/moderation-queue";
+import { DecisionDialog, type DecisionAction, type DecisionOutcome } from "./DecisionDialog";
 
-// US-03 (#16): read-only moderation queue. Decision buttons arrive with US-04.
+// US-03 (#16) moderation queue + US-04 (#17) decisions (hide / restore).
 // Everything user-supplied (name, prompt, comments) is rendered as React text —
 // never as HTML — so a prompt like <img onerror=…> shows up literally.
 
@@ -34,6 +35,8 @@ export function ModerationQueue() {
   const [tabs, setTabs] = useState<Partial<Record<QueueStatus, TabState>>>({});
   const [loading, setLoading] = useState(true); // the first tab loads on mount
   const [error, setError] = useState<string | null>(null);
+  const [decision, setDecision] = useState<{ item: QueueItem; action: DecisionAction } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   // Only sets state after the request settles (no synchronous setState in the effect).
   const fetchPage = useCallback(async (status: QueueStatus, offset: number) => {
@@ -70,6 +73,26 @@ export function ModerationQueue() {
     if (!tabs[status]) loadPage(status, 0);
   };
 
+  const finishDecision = (outcome: DecisionOutcome) => {
+    const target = decision;
+    setDecision(null);
+    if (!target) return;
+    if (outcome === "done") {
+      // The item leaves this tab; the other tab is stale now, so it reloads when opened.
+      setTabs((prev) => ({
+        [active]: prev[active] && {
+          ...prev[active],
+          items: prev[active].items.filter((i) => i.id !== target.item.id),
+        },
+      }));
+      setNotice(target.action === "hide" ? "Styl został ukryty." : "Styl został przywrócony.");
+    } else {
+      setTabs({});
+      setNotice("Pozycja zmieniła się w międzyczasie");
+      loadPage(active, 0);
+    }
+  };
+
   const current = tabs[active];
 
   return (
@@ -97,6 +120,12 @@ export function ModerationQueue() {
         ))}
       </div>
 
+      {notice && (
+        <p role="status" className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/70">
+          {notice}
+        </p>
+      )}
+
       {error && (
         <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
           {error}
@@ -112,7 +141,14 @@ export function ModerationQueue() {
       {current && current.items.length > 0 && (
         <div className="flex flex-col gap-4">
           {current.items.map((item) => (
-            <QueueCard key={item.id} item={item} />
+            <QueueCard
+              key={item.id}
+              item={item}
+              onDecide={(action) => {
+                setNotice(null);
+                setDecision({ item, action });
+              }}
+            />
           ))}
         </div>
       )}
@@ -134,11 +170,27 @@ export function ModerationQueue() {
           Pokaż kolejne
         </button>
       )}
+
+      {decision && (
+        <DecisionDialog
+          item={decision.item}
+          action={decision.action}
+          onClose={() => {
+            setDecision(null);
+          }}
+          onDone={finishDecision}
+        />
+      )}
     </div>
   );
 }
 
-function QueueCard({ item }: { item: QueueItem }) {
+const ACTION_LABELS: Record<DecisionAction, { label: string; className: string }> = {
+  hide: { label: "Ukryj", className: "border-red-500/40 text-red-300 hover:bg-red-500/10" },
+  restore: { label: "Przywróć", className: "border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10" },
+};
+
+function QueueCard({ item, onDecide }: { item: QueueItem; onDecide: (action: DecisionAction) => void }) {
   const badge = STATUS_BADGE[item.moderation_status];
   return (
     <article aria-label={item.name} className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
@@ -178,6 +230,21 @@ function QueueCard({ item }: { item: QueueItem }) {
           ))}
         </ul>
       )}
+
+      <div className="flex gap-2">
+        {moderatorActions(item.moderation_status).map((action) => (
+          <button
+            key={action}
+            type="button"
+            onClick={() => {
+              onDecide(action);
+            }}
+            className={`rounded-lg border px-3 py-1 text-sm transition-colors ${ACTION_LABELS[action].className}`}
+          >
+            {ACTION_LABELS[action].label}
+          </button>
+        ))}
+      </div>
     </article>
   );
 }

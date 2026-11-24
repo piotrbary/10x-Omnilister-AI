@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-11-24
+
 ### Fixed
 
 - Photos loaded about 10× slower after 1.1.0: every page load produced new signed URLs,
@@ -93,6 +95,7 @@ First release. Production: https://omnilister-ai.peter-be-cloud.workers.dev
 - Storage path validation against IDOR on photo upload.
 - Known gaps for the next releases are listed in `security-notes.md` §9.
 
-[Unreleased]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/piotrbary/10x-Omnilister-AI/releases/tag/v1.0.0

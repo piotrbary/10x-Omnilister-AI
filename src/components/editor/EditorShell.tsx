@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, useMemo } from "react";
+import { transformErrorMessage } from "@/lib/transform-errors";
 import type { ObjectRecord, PhotoRecord } from "@/types/objects";
 import type { ObjectCategory } from "@/lib/config";
 import { storageConfig, aiConfig, TRANSFORMATION_MODELS } from "@/lib/config";
@@ -516,7 +517,7 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
       });
 
       const data = (await res.json()) as { result_base64?: string; error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Transformacja nie powiodła się");
+      if (!res.ok) throw new Error(transformErrorMessage(data.error, data.error ?? "Transformacja nie powiodła się"));
 
       setResultUrl(`data:image/jpeg;base64,${data.result_base64}`);
       setStatus({
@@ -573,7 +574,7 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
       });
 
       const data = (await res.json()) as { jobs?: TransformationJob[]; error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Transformacja nie powiodła się");
+      if (!res.ok) throw new Error(transformErrorMessage(data.error, data.error ?? "Transformacja nie powiodła się"));
 
       const job = data.jobs?.[0];
       if (!job) throw new Error("Serwer nie zwrócił danych transformacji");
@@ -587,7 +588,9 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
           setStatus({ type: "idle" });
         }, 5000);
       } else if (job.status === "failed") {
-        throw new Error(job.error_message ?? "Transformacja zakończyła się błędem");
+        throw new Error(
+          transformErrorMessage(job.error_message, job.error_message ?? "Transformacja zakończyła się błędem"),
+        );
       } else {
         setStatus({ type: "info", message: `Transformacja w toku (status: ${job.status})` });
       }

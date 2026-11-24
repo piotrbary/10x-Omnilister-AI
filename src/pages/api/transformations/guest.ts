@@ -1,4 +1,6 @@
 import type { APIRoute } from "astro";
+import { findOverrideAttempt, PROMPT_REJECTED } from "@/lib/prompt-safety";
+import { ProductAlteredError } from "@/lib/product-integrity";
 import { buildPrompt } from "@/lib/transformation-styles";
 import { generateFull } from "@/lib/openrouter-images";
 import { aiConfig, TRANSFORMATION_MODELS } from "@/lib/config";
@@ -45,12 +47,21 @@ export const POST: APIRoute = async (context) => {
       return json({ error: "unsupported_model" }, 400);
     }
 
+    // Layer 2: refuse instruction-override text before any paid call (security-notes.md §11.2).
+    if (findOverrideAttempt(body.custom_prompt) || findOverrideAttempt(body.style_name)) {
+      return json({ error: PROMPT_REJECTED }, 400);
+    }
+
     const imageBytes = base64ToUint8Array(body.imageBase64);
     const prompt = buildPrompt(body.style_name, body.custom_prompt);
 
     const { buffer } = await generateFull(imageBytes, prompt, body.mimeType, [], model);
     return json({ result_base64: uint8ArrayToBase64(buffer) });
   } catch (err) {
+    if (err instanceof ProductAlteredError) {
+      // Layer 3: the result changed the product itself → the image is not returned.
+      return json({ error: "product_altered", changes: err.changes }, 422);
+    }
     console.error("guest transform failed", err);
     return json({ error: "Transform failed" }, 500); // never echo provider / internal messages
   }

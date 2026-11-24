@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { findOverrideAttempt, PROMPT_REJECTED } from "@/lib/prompt-safety";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase";
 
@@ -108,6 +109,12 @@ export const POST: APIRoute = async (context) => {
   }
 
   const { name, category, prompt, description, is_public } = parsed.data;
+
+  // Styles can be shared with every seller: refuse instruction-override text up front
+  // (security-notes.md §11.2). Plain style descriptions pass.
+  if ([name, prompt, description].some((text) => findOverrideAttempt(text))) {
+    return new Response(JSON.stringify({ error: PROMPT_REJECTED }), { status: 400 });
+  }
 
   const supabase = createClient(context.request.headers, context.cookies);
   if (!supabase) {

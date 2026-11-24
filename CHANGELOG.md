@@ -5,6 +5,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- Prompt-injection hardening for image transformations (after the successful probe in
+  `security-notes.md` §11.2): integrity rules sent as the system message with style text
+  delimited as data; override phrases (EN/PL) rejected with `400 prompt_rejected` for styles
+  and transformation requests; a vision-model before/after check rejects results that change
+  the product (`422 product_altered`, failed job without retries). Polish error messages in
+  the editor and style form.
+
 ### Added
 
 - Project skill `omnilister-db-change` (`.claude/skills/`) with this repo's database rules and

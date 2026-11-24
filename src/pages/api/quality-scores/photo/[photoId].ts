@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { signOriginalPhotoUrl } from "@/lib/photo-urls";
 import { createClient } from "@/lib/supabase";
 import type { QualityScoreSnapshot } from "@/types/transformations";
 import { scorePhoto } from "@/lib/quality-scoring";
@@ -128,10 +129,14 @@ export const POST: APIRoute = async (context) => {
 
   const category = (obj?.category as ObjectCategory | null) ?? "item";
 
-  // Call cheap vision model — original_url is a public URL, usable directly
+  // Cheap vision model; the provider gets a short-lived signed URL (private bucket)
   let snapshot: QualityScoreSnapshot;
   try {
-    snapshot = await scorePhoto(photo.original_url, category, aiConfig.previewModel);
+    snapshot = await scorePhoto(
+      await signOriginalPhotoUrl(supabase, photo.original_url),
+      category,
+      aiConfig.previewModel,
+    );
   } catch {
     return new Response(JSON.stringify({ error: "Scoring failed" }), { status: 502 });
   }

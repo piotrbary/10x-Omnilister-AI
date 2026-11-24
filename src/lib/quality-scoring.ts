@@ -1,4 +1,5 @@
 import { OPENROUTER_API_KEY } from "astro:env/server";
+import { PROVIDER_URL_TTL_SECONDS, signOriginalPhotoUrls } from "@/lib/photo-urls";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../types/database.generated";
 import type { QualityScoreSnapshot } from "../types/transformations";
@@ -212,23 +213,24 @@ export async function analyzeObject(
   const knownCategory = (objectRow?.category as ObjectCategory | null) ?? "item";
   debugLogs.push(`[setup] photos=${photos.length} category=${knownCategory} objectId=${objectId}`);
 
-  // Generate signed URLs (original-photos bucket is private)
+  // Signed URLs (original-photos bucket is private), one batch request.
+  const signedByStored = await signOriginalPhotoUrls(
+    supabase,
+    photos.map((p) => p.original_url),
+    PROVIDER_URL_TTL_SECONDS,
+  );
   const signedUrlMap = new Map<string, string>();
   for (const photo of photos) {
-    const { data: signed, error: signedErr } = await supabase.storage
-      .from("original-photos")
-      .createSignedUrl(photo.original_url, 60);
-    const gotSigned = !!signed?.signedUrl;
-    debugLogs.push(
-      `[signedUrl photo=${photo.id.slice(0, 8)}] ok=${gotSigned} err=${signedErr?.message ?? "none"} original_url_len=${photo.original_url.length}`,
-    );
-    signedUrlMap.set(photo.id, signed?.signedUrl ?? photo.original_url);
+    const signed = signedByStored.get(photo.original_url);
+    debugLogs.push(`[signedUrl photo=${photo.id.slice(0, 8)}] ok=${String(Boolean(signed))}`);
+    if (signed) signedUrlMap.set(photo.id, signed);
   }
 
   // Score all photos in parallel
   const settled = await Promise.allSettled(
     photos.map(async (photo) => {
-      const url = signedUrlMap.get(photo.id) ?? photo.original_url;
+      const url = signedUrlMap.get(photo.id);
+      if (!url) throw new Error("photo could not be signed");
       debugLogs.push(`[photo ${photo.id.slice(0, 8)}] calling GPT vision url_len=${url.length}`);
       const result = await _callGptVision(url, knownCategory, debugLogs);
       return { result };

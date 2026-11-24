@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { APIContext, MiddlewareNext } from "astro";
+import { env } from "cloudflare:workers";
 
 // US-01 AC3c (review r2 N1): authentication succeeds, then reading profiles.role
 // fails → moderator routes must fail closed (503), other routes keep working.
@@ -68,5 +69,67 @@ describe("middleware — role resolution", () => {
     const res = (await onRequest(c, next)) as Response;
     expect(res.status).toBe(403);
     expect(c.locals.role).toBe("user");
+  });
+});
+
+describe("middleware — rate limiting (security-notes.md)", () => {
+  const keys: string[] = [];
+  let allow = true;
+
+  beforeEach(() => {
+    keys.length = 0;
+    allow = true;
+    env.GUEST_AI_LIMITER = {
+      limit: ({ key }: { key: string }) => {
+        keys.push(key);
+        return Promise.resolve({ success: allow });
+      },
+    };
+    fakeClient.auth.getUser.mockResolvedValue({ data: { user: null } });
+  });
+
+  const post = (path: string, ip = "203.0.113.7"): APIContext => {
+    const c = ctx(path);
+    (c as { request: Request }).request = new Request(`http://localhost${path}`, {
+      method: "POST",
+      headers: { "CF-Connecting-IP": ip },
+    });
+    return c;
+  };
+
+  it("lets the request through while the limiter allows it, keyed by IP", async () => {
+    const res = (await onRequest(post("/api/transformations/guest"), next)) as Response;
+    expect(res.status).toBe(200);
+    expect(keys).toEqual(["guest-ai:ip:203.0.113.7"]);
+  });
+
+  it("answers 429 rate_limited when the limiter refuses", async () => {
+    allow = false;
+    const res = (await onRequest(post("/api/transformations/guest"), next)) as Response;
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: "rate_limited" });
+  });
+
+  it("fails open when the binding is missing or throws", async () => {
+    delete env.GUEST_AI_LIMITER;
+    expect(((await onRequest(post("/api/transformations/guest"), next)) as Response).status).toBe(200);
+    env.GUEST_AI_LIMITER = { limit: () => Promise.reject(new Error("boom")) };
+    expect(((await onRequest(post("/api/transformations/guest"), next)) as Response).status).toBe(200);
+  });
+
+  it("skips IP rules when Cloudflare did not supply a client IP", async () => {
+    allow = false;
+    const c = ctx("/api/transformations/guest");
+    (c as { request: Request }).request = new Request("http://localhost/api/transformations/guest", {
+      method: "POST",
+    });
+    expect(((await onRequest(c, next)) as Response).status).toBe(200);
+    expect(keys).toEqual([]);
+  });
+
+  it("does not touch routes without a rule", async () => {
+    allow = false;
+    expect(((await onRequest(post("/api/styles"), next)) as Response).status).toBe(200);
+    expect(keys).toEqual([]);
   });
 });

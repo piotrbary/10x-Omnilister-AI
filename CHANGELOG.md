@@ -5,6 +5,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Project skill `omnilister-db-change` (`.claude/skills/`) with this repo's database rules and
+  rollout workflow; `AGENTS.md` lists skills and hooks.
+- `security-notes.md` §10 (permissions of every AI agent used to build and run the project)
+  and §11 (two real prompt-injection attempts: the CI reviewer resisted; the image model
+  followed an injected instruction over the guardrail — hardening planned).
+
 ## [1.1.1] — 2026-11-24
 
 ### Fixed

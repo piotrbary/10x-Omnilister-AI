@@ -1,6 +1,6 @@
 # Security notes — Omnilister AI
 
-Status as of **v1.1.0 (2026-11-24)**. Production: https://omnilister-ai.peter-be-cloud.workers.dev
+Status as of **v1.1.1 (2026-11-24)**. Production: https://omnilister-ai.peter-be-cloud.workers.dev
 (Cloudflare Workers + Supabase Postgres/Auth/Storage + OpenRouter).
 
 This file says what we protect, how, which test proves it, and what is still open.

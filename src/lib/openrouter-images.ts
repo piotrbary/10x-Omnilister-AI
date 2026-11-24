@@ -1,7 +1,7 @@
 import { OPENROUTER_API_KEY } from "astro:env/server";
 import { aiConfig, TRANSFORMATION_MODELS } from "./config";
 import { PRODUCT_INTEGRITY_SYSTEM, wrapStyleText } from "./prompt-safety";
-import { checkProductIntegrity, ProductAlteredError } from "./product-integrity";
+import { checkProductIntegrity, ModelRefusedError, ProductAlteredError } from "./product-integrity";
 
 function uint8ArrayToBase64(bytes: Uint8Array): string {
   const CHUNK = 32768;
@@ -123,7 +123,11 @@ ${wrapStyleText(prompt)}`,
   const imageDataUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
   logs.push(`[image] image_present=${!!imageDataUrl} preview="${imageDataUrl?.slice(0, 40)}…"`);
 
-  if (!imageDataUrl) throw new Error("No image in model response");
+  if (!imageDataUrl) {
+    const reply = data.choices?.[0]?.message?.content ?? "";
+    logs.push(`[image] no image; reply="${reply.slice(0, 200)}"`);
+    throw new ModelRefusedError(reply);
+  }
 
   const base64 = imageDataUrl.includes(",") ? imageDataUrl.split(",")[1] : imageDataUrl;
   const binary = atob(base64);

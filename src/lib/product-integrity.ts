@@ -16,6 +16,17 @@ export class ProductAlteredError extends Error {
   }
 }
 
+/**
+ * The image model answered without an image — typically a refusal after the integrity
+ * rules (it was asked to change the product). Not retried: the same prompt gets the same answer.
+ */
+export class ModelRefusedError extends Error {
+  constructor(readonly reply: string) {
+    super(`model_refused: ${reply.slice(0, 200)}`);
+    this.name = "ModelRefusedError";
+  }
+}
+
 export type IntegrityVerdict =
   { verdict: "same" } | { verdict: "altered"; changes: string[] } | { verdict: "unknown"; reason: string };
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { generateFull } from "./openrouter-images";
 import { PRODUCT_INTEGRITY_SYSTEM } from "./prompt-safety";
-import { ProductAlteredError } from "./product-integrity";
+import { ModelRefusedError, ProductAlteredError } from "./product-integrity";
 
 // security-notes.md §11.2 — how a transformation request reaches the models.
 // fetch is mocked: no provider call, no cost.
@@ -71,6 +71,20 @@ describe("generateFull — prompt-injection hardening", () => {
     mockProviders("sorry, I cannot help with that");
     const { buffer } = await generateFull(INPUT, "white studio", "image/png", []);
     expect(buffer.byteLength).toBeGreaterThan(0);
+  });
+
+  it("throws ModelRefusedError when the image model answers with text only", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ choices: [{ message: { content: "I can't change the product." } }] }), {
+            status: 200,
+          }),
+        ),
+      ),
+    );
+    await expect(generateFull(INPUT, "repaint it red", "image/png", [])).rejects.toBeInstanceOf(ModelRefusedError);
   });
 
   it("can skip the check explicitly", async () => {

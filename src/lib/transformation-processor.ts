@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ProductAlteredError } from "./product-integrity";
+import { ModelRefusedError, ProductAlteredError } from "./product-integrity";
 import { signOriginalPhotoUrl } from "@/lib/photo-urls";
 import type { Database } from "../types/database.generated";
 import type { QualityScoreSnapshot, TransformationJob } from "../types/transformations";
@@ -136,9 +136,9 @@ async function processJob(
       const message = err instanceof Error ? err.message : String(err);
       logs.push(`[ERROR] ${message}`);
 
-      // The model changed the product (security-notes.md §11.2): retrying the same prompt
-      // would only spend more, so the job fails at once with a clear reason.
-      if (err instanceof ProductAlteredError) {
+      // The model changed the product, or refused to (security-notes.md §11.2): retrying the
+      // same prompt would only spend more, so the job fails at once with a clear reason.
+      if (err instanceof ProductAlteredError || err instanceof ModelRefusedError) {
         await supabase
           .from("transformations")
           .update({ status: "failed", error_message: logs.join("\n"), updated_at: new Date().toISOString() })

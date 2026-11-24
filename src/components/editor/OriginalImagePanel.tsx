@@ -130,7 +130,13 @@ export default function OriginalImagePanel({
                     i === safeIndex ? "border-ds-primary" : "border-transparent",
                   )}
                 >
-                  <img src={p.originalUrl} alt={`Zdjęcie ${i + 1}`} className="size-full object-cover" />
+                  <img
+                    src={p.originalUrl}
+                    alt={`Zdjęcie ${i + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="size-full object-cover"
+                  />
                 </div>
                 {onDeletePhoto && (
                   <button

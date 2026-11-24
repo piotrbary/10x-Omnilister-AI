@@ -96,10 +96,13 @@ local Workers runtime in dev / preview / E2E) IP rules are skipped.
 ## 5b. Photo storage
 
 Both buckets are private. `original-photos` was public from `20260601000001` until
-`20261124000001`; the app now hands out signed URLs only (`src/lib/photo-urls.ts`): 1 hour
-for `<img>` in the owner's pages and API responses, 5 minutes for URLs passed to an AI
-provider. Storage policies allow reading and signing only under the owner's
-`{user_id}/…` prefix, so another user cannot obtain a URL for someone else's photo.
+`20261124000001`. Pages and APIs show originals at a stable app URL,
+`/api/photos/[id]/original`, which checks the session and ownership (RLS + `user_id`) on
+every request and streams the file with `Cache-Control: private, max-age=604800,
+immutable` (stored files never change; each upload gets a new random name). Another
+user's photo answers 404 with `no-store`. Server-side readers (the endpoint itself, AI
+providers) use signed URLs valid for 5 minutes (`src/lib/photo-urls.ts`). Storage policies
+allow reading and signing only under the owner's `{user_id}/…` prefix.
 
 ## 6. Secrets and configuration
 
@@ -133,20 +136,20 @@ Cloudflare dashboard, then the GitHub secret. Revoke the old value in each case.
 
 ## 8. Tests that prove the controls
 
-| Control                                                                   | Test                                                                                                |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Seller cannot become moderator; column privileges                         | `tests/integration/moderation/role.test.ts` (AC2)                                                   |
-| Moderator sees no seller data                                             | `role.test.ts` (AC5 — permission test)                                                              |
-| Moderator routes: 302/401/403/503                                         | `src/middleware.test.ts`, `role.test.ts`, `e2e/moderation-role.spec.ts`                             |
-| Report rules, reporter anonymity, no direct writes                        | `tests/integration/moderation/report.test.ts`                                                       |
-| Queue access and no user ids in the payload                               | `tests/integration/moderation/queue.test.ts`                                                        |
-| Decisions: only moderators, 404 for private styles, races, stale versions | `tests/integration/moderation/decision.test.ts`                                                     |
-| SQL ⇔ TS transition table                                                 | `tests/integration/moderation/parity.test.ts`                                                       |
-| Cross-account object/photo access (IDOR)                                  | `tests/integration/api/photos-ownership.test.ts`                                                    |
-| Rate-limit rules, 429, fail-open behaviour                                | `src/lib/rate-limit.test.ts`, `src/middleware.test.ts`                                              |
-| Private photos: signed URLs work, public URL and other users don't        | `tests/integration/api/private-photos.test.ts`, `src/lib/photo-urls.test.ts`                        |
-| Guest model allowlist, debug endpoint access                              | `tests/integration/transformations/guest.test.ts`, `tests/integration/api/debug-openrouter.test.ts` |
-| XSS rendering                                                             | `e2e/moderation-queue.spec.ts`, `e2e/moderation.spec.ts`                                            |
+| Control                                                                           | Test                                                                                                |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Seller cannot become moderator; column privileges                                 | `tests/integration/moderation/role.test.ts` (AC2)                                                   |
+| Moderator sees no seller data                                                     | `role.test.ts` (AC5 — permission test)                                                              |
+| Moderator routes: 302/401/403/503                                                 | `src/middleware.test.ts`, `role.test.ts`, `e2e/moderation-role.spec.ts`                             |
+| Report rules, reporter anonymity, no direct writes                                | `tests/integration/moderation/report.test.ts`                                                       |
+| Queue access and no user ids in the payload                                       | `tests/integration/moderation/queue.test.ts`                                                        |
+| Decisions: only moderators, 404 for private styles, races, stale versions         | `tests/integration/moderation/decision.test.ts`                                                     |
+| SQL ⇔ TS transition table                                                         | `tests/integration/moderation/parity.test.ts`                                                       |
+| Cross-account object/photo access (IDOR)                                          | `tests/integration/api/photos-ownership.test.ts`                                                    |
+| Rate-limit rules, 429, fail-open behaviour                                        | `src/lib/rate-limit.test.ts`, `src/middleware.test.ts`                                              |
+| Private photos: owner endpoint + cache policy, public URL and other users refused | `tests/integration/api/private-photos.test.ts`, `src/lib/photo-urls.test.ts`                        |
+| Guest model allowlist, debug endpoint access                                      | `tests/integration/transformations/guest.test.ts`, `tests/integration/api/debug-openrouter.test.ts` |
+| XSS rendering                                                                     | `e2e/moderation-queue.spec.ts`, `e2e/moderation.spec.ts`                                            |
 
 ## 9. Known gaps (accepted, tracked)
 

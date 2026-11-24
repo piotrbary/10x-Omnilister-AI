@@ -1,6 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { withSignedOriginals } from "@/lib/photo-urls";
+import { withDisplayUrls } from "@/lib/photo-urls";
 import { createClient } from "@/lib/supabase";
 import { TransformationSession } from "@/components/transformation/TransformationSession";
 import type { PhotoRecord } from "@/types/objects";
@@ -48,8 +48,7 @@ const { data: photosData } = await supabase
   .eq("object_id", objectId)
   .order("created_at", { ascending: true });
 
-const photos: PhotoRecord[] = await withSignedOriginals(
-  supabase,
+const photos: PhotoRecord[] = withDisplayUrls(
   (photosData ?? []).map((row) => ({
     id: row.id,
     objectId: row.object_id,

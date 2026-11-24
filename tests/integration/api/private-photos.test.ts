@@ -2,12 +2,14 @@ import { describe, it, expect, afterAll } from "vitest";
 import type { APIContext } from "astro";
 import { SUPABASE_URL } from "astro:env/server";
 import { GET as listPhotos, POST as confirmUpload } from "@/pages/api/objects/[objectId]/photos/index";
+import { GET as getOriginal } from "@/pages/api/photos/[photoId]/original";
 import { signOriginalPhotoUrls } from "@/lib/photo-urls";
 import { cookieHeaderFor, signInAs, TEST_USERS, uniqueId, withSql } from "../setup";
 
-// security-notes.md §9 gap 2 (fixed): the original-photos bucket is private. Owners get
-// short-lived signed URLs from the API; the old public URL no longer serves the file,
-// and another user cannot sign someone else's path. Real local Supabase Storage.
+// security-notes.md §5b: the original-photos bucket is private. Pages and APIs give the
+// owner a stable URL (/api/photos/[id]/original) that checks ownership and is cacheable
+// in the browser; the old public URL no longer serves the file, and another user can
+// neither sign the path nor read it through the endpoint. Real local Supabase Storage.
 
 const noopCookies = { get: () => undefined, set: () => undefined, delete: () => undefined, has: () => false };
 // 1×1 transparent PNG
@@ -33,6 +35,16 @@ async function ctx(objectId: string, body?: unknown): Promise<APIContext> {
     params: { objectId },
     cookies: noopCookies,
     locals: { user: { id: TEST_USERS.A.id } },
+  } as unknown as APIContext;
+}
+
+async function originalCtx(who: "A" | "B" | null, photoId: string): Promise<APIContext> {
+  const headers = new Headers(who ? { Cookie: await cookieHeaderFor(who) } : {});
+  return {
+    request: new Request(`http://localhost/api/photos/${photoId}/original`, { headers }),
+    params: { photoId },
+    cookies: noopCookies,
+    locals: { user: who ? { id: TEST_USERS[who].id } : null },
   } as unknown as APIContext;
 }
 
@@ -64,22 +76,35 @@ describe("private original-photos bucket", () => {
       await a.storage.from("original-photos").remove([path]);
     });
 
-    // Confirm upload through the real handler: stores the path, returns a signed URL.
+    // Confirm upload through the real handler: stores the path, returns the stable URL.
     const confirmed = await confirmUpload(
       await ctx(object.id, { path, fileName: "p.png", mimeType: "image/png", fileSize: PNG.byteLength }),
     );
     expect(confirmed.status).toBe(201);
-    const { photo } = (await confirmed.json()) as { photo: { originalUrl: string } };
-    expect(photo.originalUrl).toContain("/storage/v1/object/sign/original-photos/");
+    const { photo } = (await confirmed.json()) as { photo: { id: string; originalUrl: string } };
+    expect(photo.originalUrl).toBe(`/api/photos/${photo.id}/original`);
 
-    // Listing returns a signed URL too, and it serves the image.
+    // Listing returns the same stable URL (no per-request token → browser cache works).
     const listed = (await (await listPhotos(await ctx(object.id))).json()) as { photos: { originalUrl: string }[] };
-    expect(listed.photos).toHaveLength(1);
-    const signedUrl = listed.photos[0]?.originalUrl ?? "";
-    expect(signedUrl).toContain("token=");
-    const ok = await fetch(signedUrl);
-    expect(ok.status).toBe(200);
-    expect(new Uint8Array(await ok.arrayBuffer())).toEqual(PNG);
+    expect(listed.photos.map((p) => p.originalUrl)).toEqual([`/api/photos/${photo.id}/original`]);
+
+    // The endpoint serves the owner's bytes with a private, long-lived cache policy.
+    const owner = await getOriginal(await originalCtx("A", photo.id));
+    expect(owner.status).toBe(200);
+    expect(owner.headers.get("Content-Type")).toBe("image/png");
+    expect(owner.headers.get("Cache-Control")).toBe("private, max-age=604800, immutable");
+    expect(new Uint8Array(await owner.arrayBuffer())).toEqual(PNG);
+
+    // Another seller and a guest get nothing; a malformed id is refused.
+    const other = await getOriginal(await originalCtx("B", photo.id));
+    expect(other.status).toBe(404);
+    expect(other.headers.get("Cache-Control")).toBe("no-store");
+    expect((await getOriginal(await originalCtx(null, photo.id))).status).toBe(401);
+    expect((await getOriginal(await originalCtx("A", "not-a-uuid"))).status).toBe(400);
+
+    // Server-side signing still works for the owner (used for AI providers).
+    const signed = (await signOriginalPhotoUrls(a, [path])).get(path) ?? "";
+    expect((await fetch(signed)).status).toBe(200);
 
     // The old-style public URL no longer serves the file.
     const publicUrl = `${SUPABASE_URL ?? ""}/storage/v1/object/public/original-photos/${path}`;

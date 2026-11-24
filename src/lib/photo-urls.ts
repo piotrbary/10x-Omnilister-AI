@@ -3,12 +3,13 @@ import type { Database } from "@/types/database.generated";
 
 // The original-photos bucket is private (migration 20261124000001). `photos.original_url`
 // keeps whatever was stored at upload time — older rows hold the old public URL, newer
-// ones may hold the bare storage path — so every reader goes through these helpers and
-// hands out short-lived signed URLs instead.
+// ones may hold the bare storage path. Pages and APIs show the stable, cacheable
+// /api/photos/[id]/original URL; server-side readers (AI providers, the proxy itself) use
+// short-lived signed URLs.
 
 export const ORIGINAL_PHOTOS_BUCKET = "original-photos";
 
-/** Signed URLs for <img> tags: long enough for an editing session. */
+/** Default lifetime of a signed URL. Pages never show signed URLs (see withDisplayUrls). */
 export const DISPLAY_URL_TTL_SECONDS = 60 * 60;
 /** Signed URLs handed to an AI provider: only as long as the call needs. */
 export const PROVIDER_URL_TTL_SECONDS = 5 * 60;
@@ -69,14 +70,12 @@ export async function signOriginalPhotoUrl(
   return signed;
 }
 
-/** Replaces `originalUrl` on photo records with signed display URLs ("" if signing failed). */
-export async function withSignedOriginals<T extends { originalUrl: string }>(
-  supabase: Client,
-  photos: T[],
-): Promise<T[]> {
-  const signed = await signOriginalPhotoUrls(
-    supabase,
-    photos.map((p) => p.originalUrl),
-  );
-  return photos.map((p) => ({ ...p, originalUrl: signed.get(p.originalUrl) ?? "" }));
+/** Stable, cacheable display URL of an original photo (served by /api/photos/[id]/original). */
+export function originalPhotoDisplayUrl(photoId: string): string {
+  return `/api/photos/${photoId}/original`;
+}
+
+/** Sets `originalUrl` on photo records to their stable display URL (no storage call). */
+export function withDisplayUrls<T extends { id: string; originalUrl: string }>(photos: T[]): T[] {
+  return photos.map((p) => ({ ...p, originalUrl: originalPhotoDisplayUrl(p.id) }));
 }

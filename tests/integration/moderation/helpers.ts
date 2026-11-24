@@ -1,6 +1,8 @@
 import type { APIContext } from "astro";
 import { POST as reportHandler } from "@/pages/api/styles/[styleId]/report";
 import { GET as listStylesHandler } from "@/pages/api/styles/index";
+import { GET as queueHandler } from "@/pages/api/moderation/queue";
+import type { QueueResponse } from "@/lib/moderation-queue";
 import { cookieHeaderFor, signInAs, TEST_USERS, uniqueId, withSql, type TestUser } from "../setup";
 
 // Shared fixtures for the style-moderation integration tests (epic E-01).
@@ -78,6 +80,30 @@ export async function listStylesViaApi(who: TestUser): Promise<ListedStyle[]> {
   } as unknown as APIContext);
   if (res.status !== 200) throw new Error(`GET /api/styles → ${res.status}`);
   return ((await res.json()) as { styles: ListedStyle[] }).styles;
+}
+
+/**
+ * Calls GET /api/moderation/queue through the real handler with a real session.
+ * `role` mirrors what the middleware puts in locals (it reads profiles.role).
+ */
+export async function queueViaApi(who: TestUser | null, query = "") {
+  const headers = new Headers();
+  if (who) headers.set("Cookie", await cookieHeaderFor(who));
+  const request = new Request(`http://localhost/api/moderation/queue${query}`, { headers });
+  const res = await queueHandler({
+    request,
+    url: new URL(request.url),
+    cookies: noopCookies,
+    locals: who ? { user: { id: TEST_USERS[who].id }, role: who === "M" ? "moderator" : "user" } : { user: null },
+  } as unknown as APIContext);
+  return {
+    status: res.status,
+    truncatedHeader: res.headers.get("X-Truncated"),
+    raw: await res.text(),
+    get body() {
+      return JSON.parse(this.raw) as QueueResponse & { error?: string };
+    },
+  };
 }
 
 /** Ground truth straight from the DB (bypasses RLS). */

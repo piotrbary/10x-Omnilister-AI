@@ -20,7 +20,8 @@ boundary updates this file in the same PR.
 
 ## 2. Authentication and roles
 
-- Supabase Auth (email + password); session in HTTP-only cookies via `@supabase/ssr`.
+- Supabase Auth (email + password); session in cookies set by `@supabase/ssr` with its
+  defaults (`SameSite=Lax`, not HTTP-only — so XSS prevention below matters).
   Astro sessions are disabled (`session: false`).
 - Two roles in `public.profiles.role`: `user` (default for every sign-up) and `moderator`.
   `INSERT/UPDATE/DELETE` on `profiles` is revoked from `anon` and `authenticated`, so a role

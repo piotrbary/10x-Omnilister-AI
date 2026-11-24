@@ -145,7 +145,9 @@ export default function PhotoUploader({ objectId, currentCount, onUploadComplete
     <div className="flex flex-col gap-3">
       <div
         className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 transition-colors ${
-          dragging ? "border-purple-400 bg-purple-500/10" : "border-white/20 hover:border-white/40"
+          dragging
+            ? "border-ds-primary bg-ds-primary-soft"
+            : "border-ds-border-strong bg-ds-canvas hover:border-ds-primary/60 hover:bg-ds-surface"
         }`}
         onClick={() => {
           inputRef.current?.click();
@@ -163,9 +165,9 @@ export default function PhotoUploader({ objectId, currentCount, onUploadComplete
           handleFiles(e.dataTransfer.files);
         }}
       >
-        <Upload className="size-8 text-white/40" />
-        <p className="text-sm text-white/60">Drag &amp; drop or click to upload</p>
-        <p className="text-xs text-white/40">JPEG, PNG, WebP · max 10 MB per file</p>
+        <Upload className="text-ds-subtle size-8" />
+        <p className="text-ds-text text-sm">Drag &amp; drop or click to upload</p>
+        <p className="text-ds-muted text-xs">JPEG, PNG, WebP · max 10 MB per file</p>
         <input
           ref={inputRef}
           type="file"
@@ -181,13 +183,13 @@ export default function PhotoUploader({ objectId, currentCount, onUploadComplete
       {uploads.length > 0 && (
         <div className="flex flex-col gap-2">
           {uploads.map((u) => (
-            <div key={u.id} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-              <div className="mb-1 flex items-center justify-between text-xs text-white/60">
+            <div key={u.id} className="border-ds-border bg-ds-canvas rounded-lg border px-3 py-2">
+              <div className="text-ds-muted mb-1 flex items-center justify-between text-xs">
                 <span className="truncate">{u.name}</span>
                 <span>{u.progress}%</span>
               </div>
-              <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
-                <div className="h-full rounded-full bg-purple-500 transition-all" style={{ width: `${u.progress}%` }} />
+              <div className="bg-ds-surface h-1 w-full overflow-hidden rounded-full">
+                <div className="bg-ds-primary h-full rounded-full transition-all" style={{ width: `${u.progress}%` }} />
               </div>
             </div>
           ))}

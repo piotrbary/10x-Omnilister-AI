@@ -17,6 +17,7 @@
     "test:contract": "vitest run --config vitest.config.contract.ts",
     "test:e2e": "playwright test",
     "lint": "eslint .",
+    "lint:design": "node scripts/check-design-system.mjs",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "deploy": "wrangler deploy",

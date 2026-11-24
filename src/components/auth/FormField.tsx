@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const inputBase = "w-full rounded-lg border px-3 py-2 pl-10 focus:outline-none focus:ring-2 transition-colors";
+const inputBase =
+  "w-full rounded-[var(--dt-radius-md)] border bg-ds-canvas px-3 py-2 pl-10 text-ds-ink placeholder:text-ds-subtle transition-colors focus:outline-none focus-visible:shadow-ds-focus";
 
 interface FormFieldProps {
   id: string;
@@ -33,13 +34,11 @@ export function FormField({
 }: FormFieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm" style={{ color: "var(--dt-color-slate)" }}>
+      <label htmlFor={id} className="text-ds-ink mb-1 block text-sm font-medium">
         {label}
       </label>
       <div className="relative">
-        <span className="absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: "var(--dt-color-steel)" }}>
-          {icon}
-        </span>
+        <span className="text-ds-subtle absolute top-1/2 left-3 size-4 -translate-y-1/2">{icon}</span>
         <input
           id={id}
           name={name ?? id}
@@ -49,17 +48,15 @@ export function FormField({
             onChange(e.target.value);
           }}
           placeholder={placeholder}
-          style={{
-            backgroundColor: "var(--dt-color-surface)",
-            color: "var(--dt-color-ink)",
-            borderColor: error ? "#f87171" : "var(--dt-color-hairline)",
-          }}
-          className={cn(inputBase, error ? "focus:ring-red-400" : "focus:ring-purple-400")}
+          className={cn(
+            inputBase,
+            error ? "border-ds-danger" : "border-ds-border-strong focus-visible:border-ds-primary",
+          )}
         />
         {endContent}
       </div>
       {error ? (
-        <p className="mt-1 flex items-center gap-1 text-xs text-red-300">
+        <p className="text-ds-danger mt-1 flex items-center gap-1 text-xs">
           <CircleAlert className="size-3" />
           {error}
         </p>

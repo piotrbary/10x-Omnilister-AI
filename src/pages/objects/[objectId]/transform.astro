@@ -125,18 +125,19 @@ const initialJobs: TransformationJob[] = (jobsData ?? []).map((row) => ({
 ---
 
 <Layout title={`Transform — ${object.name}`}>
-  <div class="bg-cosmic min-h-screen p-6 text-white">
+  <div class="bg-ds-surface text-ds-text min-h-screen p-6">
     <div class="mx-auto max-w-4xl">
       <div class="mb-8 flex items-center gap-4">
-        <a href={`/objects/${objectId}`} class="text-sm text-white/50 hover:text-white">
+        <a
+          href={`/objects/${objectId}`}
+          class="text-ds-muted hover:text-ds-ink focus-visible:shadow-ds-focus rounded-[var(--dt-radius-md)] text-sm focus-visible:outline-none"
+        >
           ← {object.name}
         </a>
-        <h1 class="bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-2xl font-bold text-transparent">
-          AI Transformation
-        </h1>
+        <h1 class="text-ds-ink text-2xl font-semibold tracking-tight">AI Transformation</h1>
       </div>
 
-      <div class="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
+      <div class="bg-ds-canvas border-ds-border shadow-ds-1 rounded-[var(--dt-radius-lg)] border p-6">
         <TransformationSession
           client:load
           object={object}

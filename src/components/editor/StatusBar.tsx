@@ -8,24 +8,37 @@ export interface StatusEntry {
   percent?: number;
 }
 
-const COLORS: Record<StatusType, { bar: string; dot: string; text: string; border: string; btnBorder: string }> = {
+const COLORS: Record<StatusType, { bar: string; dot: string; text: string; btnBorder: string }> = {
   idle: {
-    bar: "var(--dt-color-surface)",
-    dot: "#d1d5db",
-    text: "var(--dt-color-steel)",
-    border: "var(--dt-color-hairline)",
-    btnBorder: "#d1d5db",
+    bar: "bg-ds-surface border-ds-border",
+    dot: "bg-ds-disabled",
+    text: "text-ds-subtle",
+    btnBorder: "border-ds-border-strong",
   },
   info: {
-    bar: "var(--dt-color-surface)",
-    dot: "#6b7280",
-    text: "var(--dt-color-slate)",
-    border: "var(--dt-color-hairline)",
-    btnBorder: "#d1d5db",
+    bar: "bg-ds-surface border-ds-border",
+    dot: "bg-ds-muted",
+    text: "text-ds-muted",
+    btnBorder: "border-ds-border-strong",
   },
-  progress: { bar: "#eff6ff", dot: "#3b82f6", text: "#1e40af", border: "#bfdbfe", btnBorder: "#93c5fd" },
-  success: { bar: "#f0fdf4", dot: "#22c55e", text: "#15803d", border: "#bbf7d0", btnBorder: "#86efac" },
-  error: { bar: "#fef2f2", dot: "#ef4444", text: "#dc2626", border: "#fecaca", btnBorder: "#fca5a5" },
+  progress: {
+    bar: "bg-ds-info-soft border-ds-info/25",
+    dot: "bg-ds-info",
+    text: "text-ds-info",
+    btnBorder: "border-ds-info/40",
+  },
+  success: {
+    bar: "bg-ds-success-soft border-ds-success/25",
+    dot: "bg-ds-success",
+    text: "text-ds-success",
+    btnBorder: "border-ds-success/40",
+  },
+  error: {
+    bar: "bg-ds-danger-soft border-ds-danger/25",
+    dot: "bg-ds-danger",
+    text: "text-ds-danger",
+    btnBorder: "border-ds-danger/40",
+  },
 };
 
 interface StatusBarProps {
@@ -51,39 +64,19 @@ export default function StatusBar({ entry }: StatusBarProps) {
   }, [entry.message, entry.type]);
 
   const message = entry.message ?? (entry.type === "idle" ? "Gotowy" : "");
+  const toggleClass = `shrink-0 cursor-pointer rounded-[4px] border bg-transparent px-2 py-px mt-0.5 text-[11px] whitespace-nowrap focus-visible:shadow-ds-focus ${c.text} ${c.btnBorder}`;
 
   return (
-    <div style={{ backgroundColor: c.bar, borderBottom: `1px solid ${c.border}` }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "flex-start",
-          padding: "5px 20px",
-          gap: "8px",
-          minHeight: "30px",
-        }}
-      >
+    <div className={`border-b ${c.bar}`}>
+      <div className="flex min-h-[30px] items-start gap-2 px-5 py-[5px]">
         {/* Indicator dot */}
-        <div
-          style={{
-            width: "7px",
-            height: "7px",
-            borderRadius: "50%",
-            backgroundColor: c.dot,
-            flexShrink: 0,
-            marginTop: "5px",
-          }}
-        />
+        <div className={`mt-[5px] size-[7px] shrink-0 rounded-full ${c.dot}`} />
 
         {/* Message text — clamped to 2 lines unless expanded */}
         <span
           ref={textRef}
+          className={`flex-1 overflow-hidden text-xs leading-normal ${c.text}`}
           style={{
-            fontSize: "12px",
-            color: c.text,
-            flex: 1,
-            lineHeight: "1.5",
-            overflow: "hidden",
             display: "-webkit-box",
             WebkitBoxOrient: "vertical",
             WebkitLineClamp: expanded ? "unset" : 2,
@@ -94,28 +87,14 @@ export default function StatusBar({ entry }: StatusBarProps) {
 
         {/* Progress bar */}
         {entry.type === "progress" && entry.percent !== undefined && (
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0, paddingTop: "3px" }}>
-            <div
-              style={{
-                width: "90px",
-                height: "3px",
-                backgroundColor: "#bfdbfe",
-                borderRadius: "2px",
-              }}
-            >
+          <div className="flex shrink-0 items-center gap-1.5 pt-[3px]">
+            <div className="bg-ds-info/20 h-[3px] w-[90px] rounded-[2px]">
               <div
-                style={{
-                  width: `${entry.percent}%`,
-                  height: "100%",
-                  backgroundColor: "#3b82f6",
-                  borderRadius: "2px",
-                  transition: "width 0.2s",
-                }}
+                className="bg-ds-info h-full rounded-[2px] transition-[width] duration-200"
+                style={{ width: `${entry.percent}%` }}
               />
             </div>
-            <span style={{ fontSize: "11px", color: "#1e40af", fontVariantNumeric: "tabular-nums" }}>
-              {entry.percent}%
-            </span>
+            <span className="text-ds-info text-[11px] tabular-nums">{entry.percent}%</span>
           </div>
         )}
 
@@ -125,18 +104,7 @@ export default function StatusBar({ entry }: StatusBarProps) {
             onClick={() => {
               setExpanded(true);
             }}
-            style={{
-              fontSize: "11px",
-              color: c.text,
-              background: "none",
-              border: `1px solid ${c.btnBorder}`,
-              borderRadius: "4px",
-              padding: "1px 8px",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-              marginTop: "2px",
-            }}
+            className={toggleClass}
           >
             Szczegóły
           </button>
@@ -146,18 +114,7 @@ export default function StatusBar({ entry }: StatusBarProps) {
             onClick={() => {
               setExpanded(false);
             }}
-            style={{
-              fontSize: "11px",
-              color: c.text,
-              background: "none",
-              border: `1px solid ${c.btnBorder}`,
-              borderRadius: "4px",
-              padding: "1px 8px",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-              marginTop: "2px",
-            }}
+            className={toggleClass}
           >
             Zwiń
           </button>

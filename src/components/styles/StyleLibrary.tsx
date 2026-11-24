@@ -1,5 +1,11 @@
 import { useState } from "react";
 import type { ObjectCategory } from "@/lib/config";
+import { cn } from "@/lib/utils";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/feedback";
 import { ReportStyleDialog, type ReportOutcome } from "./ReportStyleDialog";
 
 interface LibraryStyle {
@@ -78,53 +84,55 @@ export function StyleLibrary() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div className="flex rounded-xl border border-white/10 bg-white/5 p-1">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="border-ds-border bg-ds-surface inline-flex gap-1 rounded-[var(--dt-radius-md)] border p-1">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               onClick={() => {
                 handleTabChange(cat);
               }}
-              className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                activeCategory === cat ? "bg-purple-600 text-white" : "text-white/60 hover:text-white"
-              }`}
+              className={cn(
+                "focus-visible:shadow-ds-focus rounded-[var(--dt-radius-sm)] px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none",
+                activeCategory === cat ? "bg-ds-canvas text-ds-ink shadow-ds-1" : "text-ds-muted hover:text-ds-ink",
+              )}
             >
               {CATEGORY_LABELS[cat]}
             </button>
           ))}
         </div>
-        <a
-          href="/styles/new"
-          className="rounded-xl border border-purple-500/40 bg-purple-600/20 px-4 py-2 text-sm font-medium text-purple-300 transition-colors hover:bg-purple-600/30"
-        >
-          Create a style →
-        </a>
+        <Button asChild variant="primary">
+          <a href="/styles/new">Create a style →</a>
+        </Button>
       </div>
 
       {isLoading && (
         <div className="flex items-center justify-center py-12">
-          <span className="size-6 animate-spin rounded-full border-2 border-white/20 border-t-purple-400" />
+          <span className="border-ds-border border-t-ds-primary size-6 animate-spin rounded-full border-2" />
         </div>
       )}
 
       {notice && (
-        <p role="status" className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/70">
+        <Alert role="status" tone="info">
           {notice}
-        </p>
+        </Alert>
       )}
 
       {error && !isLoading && (
-        <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{error}</p>
+        <p className="border-ds-danger/25 bg-ds-danger-soft text-ds-danger rounded-[var(--dt-radius-md)] border px-4 py-3 text-sm">
+          {error}
+        </p>
       )}
 
       {!isLoading && styles?.length === 0 && (
-        <div className="rounded-2xl border border-white/10 bg-white/5 py-12 text-center">
-          <p className="text-sm text-white/50">No public styles for this category yet.</p>
-          <a href="/styles/new" className="mt-2 inline-block text-sm text-purple-400 hover:text-purple-300">
-            Create the first one →
-          </a>
-        </div>
+        <EmptyState
+          title="No public styles for this category yet."
+          action={
+            <a href="/styles/new" className="text-ds-primary text-sm font-medium hover:underline">
+              Create the first one →
+            </a>
+          }
+        />
       )}
 
       {!isLoading && styles !== undefined && styles.length > 0 && (
@@ -132,49 +140,39 @@ export function StyleLibrary() {
           {styles.map((style) => {
             const isReported = reported[style.id] ?? style.reported_by_me;
             return (
-              <article
-                key={style.id}
-                aria-label={style.name}
-                className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/5 p-4"
-              >
+              <Card key={style.id} as="article" aria-label={style.name} className="flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-medium text-white">{style.name}</span>
-                  <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/50">
+                  <span className="text-ds-ink font-semibold">{style.name}</span>
+                  <Badge tone="neutral" className="shrink-0">
                     {style.usage_count}×
-                  </span>
+                  </Badge>
                 </div>
 
-                {style.description && <p className="text-xs text-white/50">{style.description}</p>}
+                {style.description && <p className="text-ds-muted text-xs">{style.description}</p>}
 
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/40">
-                    {CATEGORY_LABELS[style.category as ObjectCategory]}
-                  </span>
-                  {style.is_mine && (
-                    <span className="rounded-full bg-purple-600/30 px-2 py-0.5 text-xs text-purple-300">My style</span>
-                  )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="outline">{CATEGORY_LABELS[style.category as ObjectCategory]}</Badge>
+                  {style.is_mine && <Badge tone="brand">My style</Badge>}
                   {style.is_mine && style.moderation_status === "hidden" && (
-                    <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-xs text-red-300">
-                      Ukryty przez moderatora
-                    </span>
+                    <Badge tone="danger">Ukryty przez moderatora</Badge>
                   )}
-                  {isReported && (
-                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs text-amber-300">Zgłoszono</span>
-                  )}
+                  {isReported && <Badge tone="warning">Zgłoszono</Badge>}
                 </div>
 
                 {!style.is_mine && !style.is_system && !isReported && (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => {
                       setNotice(null);
                       setReportTarget(style);
                     }}
-                    className="self-start rounded-lg border border-white/10 px-3 py-1 text-xs text-white/40 transition-colors hover:border-red-500/40 hover:text-red-400"
+                    className="hover:text-ds-danger self-start"
                   >
                     Zgłoś
-                  </button>
+                  </Button>
                 )}
-              </article>
+              </Card>
             );
           })}
         </div>

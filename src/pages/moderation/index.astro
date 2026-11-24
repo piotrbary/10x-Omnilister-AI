@@ -1,22 +1,16 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { ModerationQueue } from "@/components/moderation/ModerationQueue";
+import { PageHeader } from "@/components/ui/page-header";
 
 // Access (guest → /auth/signin, non-moderator → 403, role read error → 503) is
 // enforced in src/middleware.ts. US-03 (#16): read-only queue; decisions come in US-04.
 ---
 
 <Layout title="Moderacja — Omnilister AI">
-  <div class="bg-cosmic min-h-screen p-6 text-white">
+  <div class="bg-ds-surface text-ds-text min-h-screen p-6">
     <div class="mx-auto max-w-5xl">
-      <div class="mb-8 flex items-center gap-4">
-        <a href="/objects" class="text-sm text-white/50 hover:text-white">
-          ← Objects
-        </a>
-        <h1 class="bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-          Moderacja
-        </h1>
-      </div>
+      <PageHeader title="Moderacja" back={{ href: "/objects", label: "Objects" }} />
 
       <ModerationQueue client:load />
     </div>

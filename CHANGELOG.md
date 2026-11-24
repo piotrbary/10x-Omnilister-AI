@@ -5,6 +5,21 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Design system
+
+- **Omnilister Design System (ODS) v1.0** replaces the copied Notion reference: `Design.md`
+  rewritten (principles, colour/typography/spacing/radius/elevation/motion/z-index tokens,
+  components with variants, states and accessibility rules, patterns, content guidelines,
+  governance). Own palette (Omni Indigo, Studio Amber, Night Ink, warm paper neutrals).
+- Tokens: semantic layer, status pairs, focus ring, motion (honours reduced motion), layers;
+  Tailwind `*-ds-*` utilities.
+- Components in `src/components/ui`: Button, Card, Badge, Alert, Label/Input/Textarea/Select/
+  FieldHint/FieldError, Dialog, Tabs, Spinner, EmptyState, PageHeader.
+- Every screen moved to the tokens; the dark "cosmic" screens (style library, moderation,
+  object details, transformation, auth helpers) now use the same light system.
+- Living style guide at `/design-system` (+ E2E test); WCAG 2.2 AA contrast test computed
+  from the token values; `npm run lint:design` guard in CI.
+
 ## [1.2.0] — 2026-11-24
 
 Prompt-injection hardening for AI photo transformations, project skill for database work,

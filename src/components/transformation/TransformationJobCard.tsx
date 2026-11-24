@@ -53,22 +53,22 @@ export function TransformationJobCard({
   }, [job.id, isTerminal]);
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
+    <div className="bg-ds-canvas border-ds-border shadow-ds-1 rounded-[var(--dt-radius-lg)] border p-4">
       {/* Pending */}
       {isPending && (
         <div className="flex flex-col items-center gap-3 py-8">
-          <span className="size-8 animate-spin rounded-full border-2 border-white/20 border-t-purple-400" />
-          <p className="text-sm text-white/50">Processing…</p>
+          <span className="border-ds-border border-t-ds-primary size-8 animate-spin rounded-full border-2" />
+          <p className="text-ds-muted text-sm">Processing…</p>
         </div>
       )}
 
       {/* Failed */}
       {isFailed && (
         <div className="flex flex-col gap-3">
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
-            <p className="text-sm font-medium text-red-400">Transformation failed</p>
+          <div className="border-ds-danger/25 bg-ds-danger-soft rounded-xl border px-4 py-3">
+            <p className="text-ds-danger text-sm font-medium">Transformation failed</p>
             {job.error_message && (
-              <p className="mt-1 text-xs text-red-400/70">
+              <p className="text-ds-danger mt-1 text-xs">
                 {transformErrorMessage(job.error_message, "Transformacja zakończyła się błędem.")}
               </p>
             )}
@@ -78,7 +78,7 @@ export function TransformationJobCard({
               onRetry(job.id);
             }}
             disabled={job.retry_count >= aiConfig.maxRetries}
-            className="rounded-xl bg-white/10 px-4 py-2 text-sm text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+            className="border-ds-border-strong bg-ds-canvas text-ds-ink hover:bg-ds-surface focus-visible:shadow-ds-focus rounded-xl border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
           >
             {job.retry_count >= aiConfig.maxRetries ? "Max retries reached" : "Retry"}
           </button>
@@ -91,20 +91,28 @@ export function TransformationJobCard({
           {/* Before / after images */}
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-white/40">Before</span>
-              <img src={originalPhoto.url} alt="Before" className="aspect-square w-full rounded-lg object-cover" />
+              <span className="text-ds-muted text-xs">Before</span>
+              <img
+                src={originalPhoto.url}
+                alt="Before"
+                className="bg-ds-surface border-ds-border aspect-square w-full rounded-lg border object-cover"
+              />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-white/40">After</span>
-              <img src={resultImgUrl} alt="After" className="aspect-square w-full rounded-lg object-cover" />
+              <span className="text-ds-muted text-xs">After</span>
+              <img
+                src={resultImgUrl}
+                alt="After"
+                className="bg-ds-surface border-ds-border aspect-square w-full rounded-lg border object-cover"
+              />
             </div>
           </div>
 
           {/* Score delta */}
           {scoreBefore && job.score_after && (
-            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <span className="text-sm text-white/60">Overall score</span>
-              <span className="font-mono text-sm font-medium text-white">
+            <div className="bg-ds-surface border-ds-border flex items-center justify-between rounded-xl border px-4 py-3">
+              <span className="text-ds-muted text-sm">Overall score</span>
+              <span className="text-ds-ink font-mono text-sm font-medium">
                 {fmt(scoreBefore.overall)} → {fmt(job.score_after.overall)}
               </span>
             </div>
@@ -112,16 +120,16 @@ export function TransformationJobCard({
 
           {/* Score details */}
           {scoreBefore && job.score_after && (
-            <details className="rounded-xl border border-white/10 bg-white/5">
-              <summary className="cursor-pointer px-4 py-3 text-sm text-white/60 hover:text-white">
+            <details className="bg-ds-surface border-ds-border rounded-xl border">
+              <summary className="text-ds-text hover:text-ds-ink focus-visible:shadow-ds-focus cursor-pointer rounded-xl px-4 py-3 text-sm focus-visible:outline-none">
                 Score details
               </summary>
-              <div className="border-t border-white/10 px-4 pt-2 pb-3">
+              <div className="border-ds-border border-t px-4 pt-2 pb-3">
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1">
                   {SCORE_DIMENSIONS.map(({ key, label }) => (
                     <div key={key} className="flex items-center justify-between py-0.5">
-                      <span className="text-xs text-white/50">{label}</span>
-                      <span className="font-mono text-xs text-white">
+                      <span className="text-ds-muted text-xs">{label}</span>
+                      <span className="text-ds-ink font-mono text-xs">
                         {fmt(scoreBefore[key] as number)} → {fmt(job.score_after?.[key] as number | undefined)}
                       </span>
                     </div>
@@ -133,13 +141,15 @@ export function TransformationJobCard({
 
           {/* Feedback */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-white/50">Rating:</span>
+            <span className="text-ds-muted text-xs">Rating:</span>
             <button
               onClick={() => {
                 onFeedback(job.id, "improved");
               }}
-              className={`rounded-lg px-3 py-1.5 text-xs transition-colors ${
-                job.feedback === "improved" ? "bg-green-600 text-white" : "bg-white/10 text-white/60 hover:bg-white/20"
+              className={`focus-visible:shadow-ds-focus rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none ${
+                job.feedback === "improved"
+                  ? "bg-ds-success text-ds-on-primary border-ds-success"
+                  : "border-ds-border-strong bg-ds-canvas text-ds-text hover:bg-ds-surface"
               }`}
             >
               👍 Improved
@@ -148,10 +158,10 @@ export function TransformationJobCard({
               onClick={() => {
                 onFeedback(job.id, "not_improved");
               }}
-              className={`rounded-lg px-3 py-1.5 text-xs transition-colors ${
+              className={`focus-visible:shadow-ds-focus rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none ${
                 job.feedback === "not_improved"
-                  ? "bg-red-600 text-white"
-                  : "bg-white/10 text-white/60 hover:bg-white/20"
+                  ? "bg-ds-danger text-ds-on-primary border-ds-danger"
+                  : "border-ds-border-strong bg-ds-canvas text-ds-text hover:bg-ds-surface"
               }`}
             >
               👎 No change
@@ -166,9 +176,9 @@ export function TransformationJobCard({
               onChange={(e) => {
                 onSaveToggle(job.id, e.target.checked);
               }}
-              className="h-4 w-4 rounded accent-purple-500"
+              className="accent-ds-primary h-4 w-4 rounded"
             />
-            <span className="text-sm text-white/70">Save this photo</span>
+            <span className="text-ds-text text-sm">Save this photo</span>
           </label>
         </div>
       )}

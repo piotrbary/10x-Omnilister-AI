@@ -4,6 +4,7 @@ import { withDisplayUrls } from "@/lib/photo-urls";
 import { createClient } from "@/lib/supabase";
 import PhotoGallery from "@/components/objects/PhotoGallery";
 import AnalysisSection from "@/components/AnalysisSection";
+import { buttonVariants } from "@/components/ui/button";
 import type { ObjectRecord, PhotoRecord } from "@/types/objects";
 import type { QualityScoreSnapshot } from "@/types/transformations";
 import type { ObjectCategory } from "@/lib/config";
@@ -99,36 +100,28 @@ const photosForAnalysis = photos.map((p) => ({
 ---
 
 <Layout title={object.name}>
-  <div class="bg-cosmic min-h-screen p-6 text-white">
+  <div class="bg-ds-surface text-ds-text min-h-screen p-6">
     <div class="mx-auto max-w-4xl">
-      <div class="mb-8 flex items-center justify-between gap-4">
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-4">
-          <a
-            href="/objects"
-            class="rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-sm transition-colors hover:bg-white/20"
-          >
+          <a href="/objects" class:list={buttonVariants({ variant: "secondary", size: "sm" })}>
             ← Back
           </a>
-          <h1 class="bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-2xl font-bold text-transparent">
-            {object.name}
-          </h1>
+          <h1 class="text-ds-ink text-2xl font-semibold tracking-tight">{object.name}</h1>
         </div>
-        <a
-          href={`/objects/${objectId}/transform`}
-          class="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-purple-500"
-        >
+        <a href={`/objects/${objectId}/transform`} class:list={buttonVariants({ variant: "primary" })}>
           AI Transformation →
         </a>
       </div>
 
       <!-- Photo gallery -->
-      <div class="rounded-2xl border border-white/10 bg-white/10 p-6 backdrop-blur-xl">
+      <div class="bg-ds-canvas border-ds-border shadow-ds-1 rounded-[var(--dt-radius-lg)] border p-6">
         <PhotoGallery objectId={objectId} initialPhotos={photos} client:load />
       </div>
 
       <!-- AI Analysis & Scoring -->
       {photos.length > 0 && (
-        <div class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
+        <div class="bg-ds-canvas border-ds-border shadow-ds-1 mt-6 rounded-[var(--dt-radius-lg)] border p-6">
           <AnalysisSection
             client:load
             objectId={objectId}

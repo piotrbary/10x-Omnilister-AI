@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { moderatorActions, REPORT_REASON_LABELS } from "@/lib/style-moderation";
 import type { QueueItem, QueueResponse, QueueStatus } from "@/lib/moderation-queue";
+import { Alert } from "@/components/ui/alert";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/feedback";
+import { Tabs } from "@/components/ui/tabs";
 import { DecisionDialog, type DecisionAction, type DecisionOutcome } from "./DecisionDialog";
 
 // US-03 (#16) moderation queue + US-04 (#17) decisions (hide / restore).
@@ -12,9 +18,9 @@ const TABS: { status: QueueStatus; label: string }[] = [
   { status: "hidden", label: "Ukryte" },
 ];
 
-const STATUS_BADGE: Record<QueueStatus, { label: string; className: string }> = {
-  under_review: { label: "Do przeglądu", className: "bg-amber-500/20 text-amber-300" },
-  hidden: { label: "Ukryty", className: "bg-red-500/20 text-red-300" },
+const STATUS_BADGE: Record<QueueStatus, { label: string; tone: BadgeTone }> = {
+  under_review: { label: "Do przeglądu", tone: "warning" },
+  hidden: { label: "Ukryty", tone: "danger" },
 };
 
 const CATEGORY_LABELS: Record<QueueItem["category"], string> = {
@@ -97,46 +103,27 @@ export function ModerationQueue() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div
-        role="tablist"
-        aria-label="Status"
-        className="flex self-start rounded-xl border border-white/10 bg-white/5 p-1"
-      >
-        {TABS.map((tab) => (
-          <button
-            key={tab.status}
-            type="button"
-            role="tab"
-            aria-selected={active === tab.status}
-            onClick={() => {
-              selectTab(tab.status);
-            }}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-              active === tab.status ? "bg-purple-600/40 text-white" : "text-white/50 hover:text-white"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        label="Status"
+        value={active}
+        options={TABS.map((tab) => ({ value: tab.status, label: tab.label }))}
+        onChange={selectTab}
+        className="self-start"
+      />
 
       {notice && (
-        <p role="status" className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/70">
+        <Alert role="status" tone="info">
           {notice}
-        </p>
+        </Alert>
       )}
 
       {error && (
-        <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <Alert role="alert" tone="danger">
           {error}
-        </p>
+        </Alert>
       )}
 
-      {current?.items.length === 0 && (
-        <div className="rounded-2xl border border-white/10 bg-white/5 py-12 text-center">
-          <p className="text-sm text-white/50">Brak stylów do przejrzenia</p>
-        </div>
-      )}
+      {current?.items.length === 0 && <EmptyState title="Brak stylów do przejrzenia" />}
 
       {current && current.items.length > 0 && (
         <div className="flex flex-col gap-4">
@@ -155,20 +142,21 @@ export function ModerationQueue() {
 
       {loading && (
         <div className="flex items-center justify-center py-6" aria-label="Wczytywanie">
-          <span className="size-6 animate-spin rounded-full border-2 border-white/20 border-t-purple-400" />
+          <span className="border-ds-border border-t-ds-primary size-6 animate-spin rounded-full border-2" />
         </div>
       )}
 
       {!loading && current?.nextOffset != null && (
-        <button
+        <Button
           type="button"
+          variant="secondary"
           onClick={() => {
             loadPage(active, current.nextOffset ?? 0);
           }}
-          className="self-center rounded-xl border border-white/10 px-4 py-2 text-sm text-white/70 hover:text-white"
+          className="self-center"
         >
           Pokaż kolejne
-        </button>
+        </Button>
       )}
 
       {decision && (
@@ -185,47 +173,48 @@ export function ModerationQueue() {
   );
 }
 
-const ACTION_LABELS: Record<DecisionAction, { label: string; className: string }> = {
-  hide: { label: "Ukryj", className: "border-red-500/40 text-red-300 hover:bg-red-500/10" },
-  restore: { label: "Przywróć", className: "border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10" },
+const ACTION_LABELS: Record<DecisionAction, { label: string; variant: "danger-soft" | "secondary" }> = {
+  hide: { label: "Ukryj", variant: "danger-soft" },
+  restore: { label: "Przywróć", variant: "secondary" },
 };
 
 function QueueCard({ item, onDecide }: { item: QueueItem; onDecide: (action: DecisionAction) => void }) {
   const badge = STATUS_BADGE[item.moderation_status];
   return (
-    <article aria-label={item.name} className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
+    <Card as="article" aria-label={item.name} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-1">
-          <span className="font-medium text-white">{item.name}</span>
-          <span className="text-xs text-white/50">
+          <span className="text-ds-ink font-semibold">{item.name}</span>
+          <span className="text-ds-subtle text-xs">
             {CATEGORY_LABELS[item.category]} · Autor: {item.author_short_id}
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`rounded-full px-2 py-0.5 text-xs ${badge.className}`}>{badge.label}</span>
-          <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/70">
-            Zgłoszenia: {item.open_reports}
-          </span>
+          <Badge tone={badge.tone}>{badge.label}</Badge>
+          <Badge tone="neutral">Zgłoszenia: {item.open_reports}</Badge>
         </div>
       </div>
 
-      {item.description && <p className="text-xs text-white/50">{item.description}</p>}
+      {item.description && <p className="text-ds-muted text-xs">{item.description}</p>}
 
-      <pre className="max-h-60 overflow-auto rounded-lg bg-black/30 p-3 text-xs break-words whitespace-pre-wrap text-white/80">
+      <pre className="border-ds-border bg-ds-surface text-ds-text max-h-60 overflow-auto rounded-[var(--dt-radius-md)] border p-3 text-xs break-words whitespace-pre-wrap">
         {item.prompt}
       </pre>
 
       {item.reports.length > 0 && (
         <ul className="flex flex-col gap-2" aria-label="Zgłoszenia">
           {item.reports.map((report, index) => (
-            <li key={`${report.created_at}-${index}`} className="rounded-lg border border-white/10 px-3 py-2 text-sm">
+            <li
+              key={`${report.created_at}-${index}`}
+              className="border-ds-border rounded-[var(--dt-radius-md)] border px-3 py-2 text-sm"
+            >
               <div className="flex justify-between gap-2">
-                <span className="text-white/80">{REPORT_REASON_LABELS[report.reason]}</span>
-                <time dateTime={report.created_at} className="text-xs text-white/40">
+                <span className="text-ds-text font-medium">{REPORT_REASON_LABELS[report.reason]}</span>
+                <time dateTime={report.created_at} className="text-ds-subtle text-xs">
                   {dateFormat.format(new Date(report.created_at))}
                 </time>
               </div>
-              {report.comment && <p className="mt-1 text-xs whitespace-pre-wrap text-white/60">{report.comment}</p>}
+              {report.comment && <p className="text-ds-muted mt-1 text-xs whitespace-pre-wrap">{report.comment}</p>}
             </li>
           ))}
         </ul>
@@ -233,18 +222,19 @@ function QueueCard({ item, onDecide }: { item: QueueItem; onDecide: (action: Dec
 
       <div className="flex gap-2">
         {moderatorActions(item.moderation_status).map((action) => (
-          <button
+          <Button
             key={action}
             type="button"
+            size="sm"
+            variant={ACTION_LABELS[action].variant}
             onClick={() => {
               onDecide(action);
             }}
-            className={`rounded-lg border px-3 py-1 text-sm transition-colors ${ACTION_LABELS[action].className}`}
           >
             {ACTION_LABELS[action].label}
-          </button>
+          </Button>
         ))}
       </div>
-    </article>
+    </Card>
   );
 }

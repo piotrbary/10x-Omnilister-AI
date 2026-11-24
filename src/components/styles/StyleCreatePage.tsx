@@ -23,7 +23,7 @@ export function StyleCreatePage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="mb-3 text-sm font-medium text-white/60">Category</p>
+        <p className="text-ds-ink mb-3 text-sm font-medium">Category</p>
         <div className="flex flex-wrap gap-3">
           {CATEGORIES.map((cat) => (
             <label key={cat} className="flex cursor-pointer items-center gap-2">
@@ -35,9 +35,9 @@ export function StyleCreatePage() {
                 onChange={() => {
                   handleCategoryChange(cat);
                 }}
-                className="accent-purple-500"
+                className="accent-ds-primary focus-visible:shadow-ds-focus size-4 focus-visible:outline-none"
               />
-              <span className={`text-sm ${category === cat ? "text-white" : "text-white/60"}`}>
+              <span className={`text-sm ${category === cat ? "text-ds-ink font-medium" : "text-ds-muted"}`}>
                 {CATEGORY_LABELS[cat]}
               </span>
             </label>

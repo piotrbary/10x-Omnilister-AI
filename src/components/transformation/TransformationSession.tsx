@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { transformErrorMessage } from "@/lib/transform-errors";
 import type { ObjectRecord, PhotoRecord } from "@/types/objects";
 import type { TransformationJob, QualityScoreSnapshot, FeedbackValue } from "@/types/transformations";
 import { PhotoSelector } from "./PhotoSelector";
@@ -82,7 +83,7 @@ export function TransformationSession({ object, photos, scoresByPhotoId, initial
       }
 
       if (!res.ok || !data.jobs) {
-        setStartError(data.error ?? "Failed to start transformation");
+        setStartError(transformErrorMessage(data.error, data.error ?? "Failed to start transformation"));
         setStep("styling");
         return;
       }

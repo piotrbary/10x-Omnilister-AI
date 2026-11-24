@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { transformErrorMessage } from "@/lib/transform-errors";
 import type { ObjectCategory } from "@/lib/config";
 
 interface CreatedStyle {
@@ -58,7 +59,9 @@ export function StyleForm({ category, initialPrompt = "", onSuccess, onCancel }:
 
       const data = (await res.json()) as { style?: CreatedStyle; error?: unknown };
       if (!res.ok || !data.style) {
-        setError(typeof data.error === "string" ? data.error : "Failed to save style");
+        setError(
+          typeof data.error === "string" ? transformErrorMessage(data.error, data.error) : "Failed to save style",
+        );
         return;
       }
 

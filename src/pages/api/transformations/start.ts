@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { findOverrideAttempt, PROMPT_REJECTED } from "@/lib/prompt-safety";
 import { createClient } from "@/lib/supabase";
 import { buildPrompt } from "@/lib/transformation-styles";
 import { processTransformationBatch } from "@/lib/transformation-processor";
@@ -33,6 +34,11 @@ const handlePost: APIRoute = async (context) => {
   }
 
   const { object_id, photo_ids, style_name, custom_prompt, model } = parsed.data;
+
+  // Refuse instruction-override text before creating jobs (security-notes.md §11.2).
+  if (findOverrideAttempt(custom_prompt) || findOverrideAttempt(style_name)) {
+    return json({ error: PROMPT_REJECTED }, 400);
+  }
 
   const supabase = createClient(context.request.headers, context.cookies);
   if (!supabase) return json({ error: "Service unavailable" }, 503);

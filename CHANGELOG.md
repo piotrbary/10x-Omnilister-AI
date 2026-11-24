@@ -1,0 +1,68 @@
+# Changelog
+
+All notable changes to Omnilister AI. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] — 2026-11-24
+
+First release. Production: https://omnilister-ai.peter-be-cloud.workers.dev
+
+### Added
+
+- **Objects and photos**: sellers create objects (car, real estate, item), upload photos
+  (JPEG/PNG/WebP, max 10 MB) and manage them; every record is visible only to its owner.
+- **AI quality score**: photo scoring with a vision model and category-specific criteria,
+  "before / after" comparison in the editor.
+- **AI transformations**: style-based photo transformation through OpenRouter (Gemini and
+  GPT image models, model selector), save or discard the result; guest editor without an
+  account.
+- **Style library**: system presets plus user styles; publish a style for everyone or keep
+  it private; "Save as style" from a transformation.
+- **Epic E-01 — style library moderation** (#13):
+  - US-01 Moderator role (#14): `profiles.role` (`user` / `moderator`), role resolved in the
+    middleware, `/moderation` and `/api/moderation/*` restricted, "Moderacja" link for
+    moderators only.
+  - US-02 Report a style (#15): reasons with comments, one open report per user, the style
+    goes "under review" and is hidden automatically after 3 reports; badges in the library.
+  - US-03 Moderation queue (#16): "Do przeglądu" / "Ukryte" tabs ordered by number and age of
+    reports, paging by 100, reporter identities never exposed.
+  - US-04 Moderator decisions (#17): hide / restore with a note, optimistic locking
+    (409 on stale data), restore resolves the reports, audit log that outlives the style
+    and the accounts.
+- **Quality gates on every PR**: lint, typecheck, build, unit tests, integration tests on a
+  local Supabase (RLS, privileges, permission tests), Playwright E2E, gitleaks secret scan,
+  dependency review, AI code review comment.
+- **Operations**: auto-deploy to Cloudflare Workers on merge, serialised deploys;
+  manual _Migrate production DB_ workflow (dry run first, login check); _Rollback
+  production_ workflow and runbook (`docs/rollback.md`); weekly paid contract tests.
+- **Docs**: PRD, roadmap, epic with stories, acceptance criteria and specs reviewed by a
+  second model (Codex), `AGENTS.md`, `security-notes.md`.
+
+### Changed
+
+- Upgraded to Astro 7 (Vite 8) and Node 24 for security fixes; Astro sessions disabled.
+- AI provider: DALL-E 3 replaced by Gemini through OpenRouter.
+- Paid OpenRouter tests moved out of the PR gate into `tests/contract` (weekly run).
+- Dependencies updated through grouped Dependabot PRs (Stryker 10, wrangler-action 4,
+  checkout/setup-node 7, gitleaks 3, dependency-review 5).
+
+### Removed
+
+- `styles.is_reported` and `styles.reporter_user_id` (replaced by `style_reports`).
+
+### Security
+
+- Seller cannot change their own role (privileges revoked on `profiles`); moderators get no
+  access to sellers' objects, photos or transformations.
+- Moderation data is written only through `SECURITY DEFINER` functions with explicit role
+  checks and `search_path = ''`; moderation columns are not writable from the API.
+- Guest transform endpoint accepts only the image models offered in the UI and no longer
+  returns provider error messages; the OpenRouter diagnostics endpoint is moderator-only and
+  never shows any part of the key.
+- Storage path validation against IDOR on photo upload.
+- Known gaps for the next releases are listed in `security-notes.md` §9.
+
+[Unreleased]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/piotrbary/10x-Omnilister-AI/releases/tag/v1.0.0

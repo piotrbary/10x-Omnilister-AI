@@ -1,16 +1,20 @@
 import type { APIRoute } from "astro";
 import { OPENROUTER_API_KEY } from "astro:env/server";
 import { aiConfig } from "@/lib/config";
+import { isModerator } from "@/lib/auth/roles";
 
 export const GET: APIRoute = async (context) => {
   if (!context.locals.user) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
   }
+  // Diagnostics make paid OpenRouter calls: moderators only (security-notes.md).
+  if (!isModerator(context.locals)) {
+    return new Response(JSON.stringify({ error: "forbidden" }), { status: 403 });
+  }
 
   const key = OPENROUTER_API_KEY ?? "";
-  const keyInfo = key
-    ? `set — starts with "${key.slice(0, 14)}…" (${key.length} chars)`
-    : "NOT SET — check .dev.vars in project root";
+  // Never reveal any part of the key, only whether it is configured.
+  const keyInfo = key ? `set (${key.length} chars)` : "NOT SET — check .dev.vars in project root";
 
   let authStatus = "not tested";
   let authBody: unknown = null;

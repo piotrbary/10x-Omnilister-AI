@@ -5,10 +5,13 @@ name: Migrate production DB
 # developer machine. Manual only: run it with dry_run first, read the plan, then
 # run it again with dry_run unchecked.
 #
+# Connects straight to Postgres through the Supabase session pooler (IPv4; GitHub
+# runners have no IPv6), so no Management API access token is needed.
+#
 # Secrets used:
 #   SUPABASE_URL           (already set for deploy) — the project ref is taken from it
-#   SUPABASE_ACCESS_TOKEN  personal access token (supabase.com/dashboard/account/tokens)
 #   SUPABASE_DB_PASSWORD   database password (Project Settings → Database)
+# Pooler host (not secret): Project → Connect → Session pooler.
 on:
   workflow_dispatch:
     inputs:
@@ -16,6 +19,10 @@ on:
         description: "Only show what would be applied"
         type: boolean
         default: true
+      repair_history:
+        description: "One-off: re-key the 13 migrations applied via MCP (20260620…) to their repo versions (history table only, no schema change)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,37 +34,71 @@ concurrency:
 jobs:
   migrate:
     runs-on: ubuntu-latest
-    # The CLI reads SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD from the environment,
-    # so no secret is ever passed as a command-line argument.
     env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      POOLER_HOST: aws-1-eu-central-1.pooler.supabase.com
     steps:
       - name: Check secrets
         run: |
           missing=""
-          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_URL; do
+          for name in SUPABASE_DB_PASSWORD SUPABASE_URL; do
             [ -z "${!name}" ] && missing="$missing $name"
           done
           if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
+      - name: Password shape (never prints the value)
+        shell: python
+        run: |
+          import os, re
+          pw = os.environ["SUPABASE_DB_PASSWORD"]
+          print("length:", len(pw))
+          print("leading/trailing whitespace:", pw != pw.strip())
+          print("contains line break:", any(c in pw for c in (chr(10), chr(13))))
+          print("only letters and digits:", bool(re.fullmatch(r"[A-Za-z0-9]+", pw.strip())))
+          print("looks like an access token (sbp_):", pw.strip().startswith("sbp_"))
+      - name: Build connection string
+        shell: python
+        run: |
+          import os, re, urllib.parse
+          m = re.match(r"^https://([a-z0-9]{20})\.supabase\.co", os.environ["SUPABASE_URL"])
+          if not m:
+              raise SystemExit("::error::Could not read the project ref from SUPABASE_URL")
+          ref = m.group(1)
+          pw = urllib.parse.quote(os.environ["SUPABASE_DB_PASSWORD"], safe="")
+          print(f"::add-mask::{pw}")
+          url = f"postgresql://postgres.{ref}:{pw}@{os.environ['POOLER_HOST']}:5432/postgres"
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write(f"DB_URL={url}\n")
+      - name: Login check (SELECT 1)
+        run: |
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          psql "$DB_URL" -tAc "select 'login ok as ' || current_user"
+      - name: Remote migration names (read-only)
+        run: psql "$DB_URL" -c "select version, name from supabase_migrations.schema_migrations order by version"
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Link production project
+      # DB_URL contains the password; GitHub masks it in logs and the runner is ephemeral.
+      # The first 13 migrations were applied through the Supabase MCP, which records
+      # its own timestamps. Names were verified 1:1 against the repo files on 2026-11-24.
+      - name: Repair migration history
+        if: ${{ inputs.repair_history }}
         run: |
-          ref=$(printf '%s' "$SUPABASE_URL" | sed -E 's#^https://([a-z0-9]+)\.supabase\.co.*#\1#')
-          if ! printf '%s' "$ref" | grep -Eq '^[a-z0-9]{20}$'; then
-            echo "::error::Could not read the project ref from SUPABASE_URL"; exit 1
-          fi
-          npx supabase link --project-ref "$ref"
+          npx supabase migration repair --db-url "$DB_URL" --status reverted \
+            20260620115854 20260620115859 20260620115907 20260620115914 20260620115923 \
+            20260620115932 20260620115944 20260620115951 20260620115956 20260620120006 \
+            20260620120010 20260620120014 20260620120028
+          npx supabase migration repair --db-url "$DB_URL" --status applied \
+            20260530000000 20260530000001 20260530000002 20260530000003 20260530000004 \
+            20260530000005 20260530000006 20260530000007 20260531000001 20260531000002 \
+            20260601000001 20260601000002 20260602000001
       - name: Migration history (local vs remote)
-        run: npx supabase migration list
+        run: npx supabase migration list --db-url "$DB_URL"
       - name: Dry run
-        run: npx supabase db push --dry-run
+        run: npx supabase db push --dry-run --db-url "$DB_URL"
       - name: Apply migrations
         if: ${{ !inputs.dry_run }}
-        run: npx supabase db push
+        run: npx supabase db push --db-url "$DB_URL"

@@ -10,7 +10,11 @@ const MESSAGES: Record<string, string> = {
   unsupported_model: "Ten model nie jest dostępny.",
 };
 
-/** Message for an API error code (or a failed job's log text), else the fallback. */
+/**
+ * Message for an API error code (or a failed job's log text), else the fallback.
+ * A job's error_message is the internal processing log (provider responses included):
+ * callers pass a generic fallback for it, never the log itself.
+ */
 export function transformErrorMessage(codeOrText: string | null | undefined, fallback: string): string {
   if (!codeOrText) return fallback;
   if (MESSAGES[codeOrText]) return MESSAGES[codeOrText];

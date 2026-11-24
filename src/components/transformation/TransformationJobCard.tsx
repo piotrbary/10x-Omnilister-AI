@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { transformErrorMessage } from "@/lib/transform-errors";
 import { aiConfig } from "@/lib/config";
 import type { TransformationJob, QualityScoreSnapshot, FeedbackValue } from "@/types/transformations";
 
@@ -66,7 +67,11 @@ export function TransformationJobCard({
         <div className="flex flex-col gap-3">
           <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
             <p className="text-sm font-medium text-red-400">Transformation failed</p>
-            {job.error_message && <p className="mt-1 text-xs text-red-400/70">{job.error_message}</p>}
+            {job.error_message && (
+              <p className="mt-1 text-xs text-red-400/70">
+                {transformErrorMessage(job.error_message, "Transformacja zakończyła się błędem.")}
+              </p>
+            )}
           </div>
           <button
             onClick={() => {

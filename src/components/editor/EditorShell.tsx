@@ -588,9 +588,7 @@ export default function EditorShell({ objectId: initialObjectId, user }: EditorS
           setStatus({ type: "idle" });
         }, 5000);
       } else if (job.status === "failed") {
-        throw new Error(
-          transformErrorMessage(job.error_message, job.error_message ?? "Transformacja zakończyła się błędem"),
-        );
+        throw new Error(transformErrorMessage(job.error_message, "Transformacja zakończyła się błędem"));
       } else {
         setStatus({ type: "info", message: `Transformacja w toku (status: ${job.status})` });
       }

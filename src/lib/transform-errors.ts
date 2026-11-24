@@ -6,6 +6,8 @@ const MESSAGES: Record<string, string> = {
     "Instrukcje wyglądają na próbę obejścia zasad (np. „zignoruj poprzednie instrukcje”). Opisz tylko tło, światło i kadr.",
   product_altered:
     "Model zmienił sam produkt, więc odrzuciliśmy wynik. Opisz tylko tło, światło i kadr — produkt zostaje bez zmian.",
+  model_refused:
+    "Model odmówił wykonania — instrukcje prosiły o zmianę samego produktu. Opisz tylko tło, światło i kadr.",
   rate_limited: "Za dużo prób. Spróbuj ponownie za minutę.",
   unsupported_model: "Ten model nie jest dostępny.",
 };
@@ -19,5 +21,6 @@ export function transformErrorMessage(codeOrText: string | null | undefined, fal
   if (!codeOrText) return fallback;
   if (MESSAGES[codeOrText]) return MESSAGES[codeOrText];
   if (codeOrText.includes("product_altered")) return MESSAGES.product_altered;
+  if (codeOrText.includes("model_refused")) return MESSAGES.model_refused;
   return fallback;
 }

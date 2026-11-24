@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { findOverrideAttempt, PROMPT_REJECTED } from "@/lib/prompt-safety";
-import { ProductAlteredError } from "@/lib/product-integrity";
+import { ModelRefusedError, ProductAlteredError } from "@/lib/product-integrity";
 import { buildPrompt } from "@/lib/transformation-styles";
 import { generateFull } from "@/lib/openrouter-images";
 import { aiConfig, TRANSFORMATION_MODELS } from "@/lib/config";
@@ -61,6 +61,10 @@ export const POST: APIRoute = async (context) => {
     if (err instanceof ProductAlteredError) {
       // Layer 3: the result changed the product itself → the image is not returned.
       return json({ error: "product_altered", changes: err.changes }, 422);
+    }
+    if (err instanceof ModelRefusedError) {
+      // The model declined (usually: the request asked to change the product).
+      return json({ error: "model_refused" }, 422);
     }
     console.error("guest transform failed", err);
     return json({ error: "Transform failed" }, 500); // never echo provider / internal messages

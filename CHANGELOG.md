@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-24
+
+Prompt-injection hardening for AI photo transformations, project skill for database work,
+and documented agent permissions (course requirements 6 and 10).
+
 ### Security
 
 - Prompt-injection hardening for image transformations (after the successful probe in
@@ -18,13 +23,19 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Re-test in production recorded in `security-notes.md` §11.3: the original attack is
   rejected up front; a paraphrase is caught by the before/after check (`422 product_altered`).
 
+### Fixed
+
+- A failed transformation no longer shows its internal processing log (provider responses
+  included) in the editor or job card; known codes get a Polish message, anything else a
+  generic one.
+
 ### Added
 
 - Project skill `omnilister-db-change` (`.claude/skills/`) with this repo's database rules and
   rollout workflow; `AGENTS.md` lists skills and hooks.
 - `security-notes.md` §10 (permissions of every AI agent used to build and run the project)
   and §11 (two real prompt-injection attempts: the CI reviewer resisted; the image model
-  followed an injected instruction over the guardrail — hardening planned).
+  followed an injected instruction over the guardrail — fixed by the hardening above).
 
 ## [1.1.1] — 2026-11-24
 
@@ -116,7 +127,8 @@ First release. Production: https://omnilister-ai.peter-be-cloud.workers.dev
 - Storage path validation against IDOR on photo upload.
 - Known gaps for the next releases are listed in `security-notes.md` §9.
 
-[Unreleased]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/piotrbary/10x-Omnilister-AI/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/piotrbary/10x-Omnilister-AI/releases/tag/v1.0.0

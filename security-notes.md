@@ -82,7 +82,10 @@ is_public` (+ `user_id` on insert). `moderation_status`, `moderation_version` an
 
 Cloudflare Workers Rate Limiting binding (`wrangler.jsonc` → `ratelimits`), applied in
 `src/middleware.ts` from one rule table (`src/lib/rate-limit.ts`). Over the limit → `429
-{"error":"rate_limited"}` with `Retry-After: 60`.
+{"error":"rate_limited"}` with `Retry-After: 60`. HTML form posts to sign-in / sign-up are sent back to
+their form (303) with "Za dużo prób…" instead. The client IP is Cloudflare's
+`CF-Connecting-IP`; without a real one (no header, or the loopback address used by the
+local Workers runtime in dev / preview / E2E) IP rules are skipped.
 
 | Route (POST)                                                                              | Limiter            | Key       | Limit    |
 | ----------------------------------------------------------------------------------------- | ------------------ | --------- | -------- |

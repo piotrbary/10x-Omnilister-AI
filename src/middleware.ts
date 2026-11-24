@@ -55,7 +55,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         );
         if (key) {
           const { success } = await limiter.limit({ key });
-          if (!success) return rateLimitedResponse();
+          if (!success) return rateLimitedResponse(context.request);
         }
       }
     } catch (err) {

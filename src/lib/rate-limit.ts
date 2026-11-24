@@ -56,20 +56,44 @@ export function rateLimitRule(method: string, path: string): RateLimitRule | nul
   return RULES.find((r) => r.method === method.toUpperCase() && r.pattern.test(normalised))?.rule ?? null;
 }
 
+/** Loopback addresses never come from Cloudflare for real traffic; local runtimes use them. */
+export function isLoopback(ip: string): boolean {
+  return ip === "::1" || ip.startsWith("127.") || ip === "::ffff:127.0.0.1";
+}
+
 /**
  * Key for the limiter: scope + caller identity, or null when there is nobody to key on.
  * The client IP comes from `CF-Connecting-IP`, which Cloudflare always sets (and
- * overwrites) in production. Without it — local dev, preview, E2E — IP rules are skipped
- * instead of putting every caller into one shared "unknown" bucket.
+ * overwrites) in production. Without a real client IP — no header, or a loopback address
+ * from the local Workers runtime (dev, preview, E2E) — IP rules are skipped instead of
+ * putting every caller into one shared bucket.
  */
 export function rateLimitKey(rule: RateLimitRule, ip: string | null, userId: string | null): string | null {
   if (rule.keyBy === "user" && userId) return `${rule.scope}:user:${userId}`;
-  return ip ? `${rule.scope}:ip:${ip}` : null;
+  return ip && !isLoopback(ip) ? `${rule.scope}:ip:${ip}` : null;
 }
 
 export const RETRY_AFTER_SECONDS = 60;
 
-export function rateLimitedResponse(): Response {
+export const RATE_LIMIT_MESSAGE = "Za dużo prób. Spróbuj ponownie za minutę.";
+
+/**
+ * 429 for API clients. Plain HTML form posts to sign-in / sign-up go back to their form
+ * with a message instead, so the browser never lands on a raw JSON page.
+ */
+export function rateLimitedResponse(request?: Request): Response {
+  const path = request ? new URL(request.url).pathname.replace(/\/+$/, "") : "";
+  const form = !(request?.headers.get("content-type") ?? "").includes("application/json");
+  const page = { "/api/auth/signin": "/auth/signin", "/api/auth/signup": "/auth/signup" }[path];
+  if (request && form && page) {
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: `${page}?error=${encodeURIComponent(RATE_LIMIT_MESSAGE)}`,
+        "Retry-After": String(RETRY_AFTER_SECONDS),
+      },
+    });
+  }
   return new Response(JSON.stringify({ error: "rate_limited" }), {
     status: 429,
     headers: { "Content-Type": "application/json", "Retry-After": String(RETRY_AFTER_SECONDS) },

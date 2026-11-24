@@ -1,6 +1,6 @@
 # Security notes — Omnilister AI
 
-Status as of **v1.0.0 (2026-11-24)**. Production: https://omnilister-ai.peter-be-cloud.workers.dev
+Status as of **v1.1.0 (2026-11-24)**. Production: https://omnilister-ai.peter-be-cloud.workers.dev
 (Cloudflare Workers + Supabase Postgres/Auth/Storage + OpenRouter).
 
 This file says what we protect, how, which test proves it, and what is still open.
@@ -150,7 +150,7 @@ Cloudflare dashboard, then the GitHub secret. Revoke the old value in each case.
 
 ## 9. Known gaps (accepted, tracked)
 
-Fixed after v1.0.0: rate limiting (§5a) and the public original-photos bucket (§5b).
+Fixed in v1.1.0: rate limiting (§5a) and the public original-photos bucket (§5b).
 
 1. **No security headers / CSP** beyond the platform defaults.
 2. **Rate limits fail open**: if the limiter binding is missing or errors, requests pass

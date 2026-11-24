@@ -1,25 +1,24 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { ModerationQueue } from "@/components/moderation/ModerationQueue";
 
 // Access (guest → /auth/signin, non-moderator → 403, role read error → 503) is
-// enforced in src/middleware.ts. US-03 (#16) replaces this placeholder with the queue.
-const user = Astro.locals.user;
+// enforced in src/middleware.ts. US-03 (#16): read-only queue; decisions come in US-04.
 ---
 
 <Layout title="Moderacja — Omnilister AI">
-  <div class="min-h-screen" style="background-color: var(--dt-color-canvas);">
-    <main class="mx-auto max-w-5xl px-6 py-10">
-      <div class="mb-8 flex items-center justify-between">
-        <h1 class="text-3xl font-semibold tracking-[-0.5px]" style="color: var(--dt-color-ink);">
+  <div class="bg-cosmic min-h-screen p-6 text-white">
+    <div class="mx-auto max-w-5xl">
+      <div class="mb-8 flex items-center gap-4">
+        <a href="/objects" class="text-sm text-white/50 hover:text-white">
+          ← Objects
+        </a>
+        <h1 class="bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
           Moderacja
         </h1>
-        <a href="/objects" class="text-sm" style="color: var(--dt-color-slate);">
-          Moje obiekty
-        </a>
       </div>
-      <p class="text-sm" style="color: var(--dt-color-slate);">
-        Zalogowano jako moderator{user?.email ? ` (${user.email})` : ""}. Kolejka zgłoszonych stylów pojawi się wkrótce.
-      </p>
-    </main>
+
+      <ModerationQueue client:load />
+    </div>
   </div>
 </Layout>

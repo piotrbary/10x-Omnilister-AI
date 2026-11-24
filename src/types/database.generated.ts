@@ -424,6 +424,10 @@ export type Database = {
         Returns: undefined
       }
       is_moderator: { Args: Record<PropertyKey, never>; Returns: boolean }
+      moderation_queue: {
+        Args: { p_offset?: number; p_status?: string }
+        Returns: Json
+      }
       norm_text: { Args: { t: string }; Returns: string }
       report_style: {
         Args: { p_comment?: string; p_reason: string; p_style_id: string }

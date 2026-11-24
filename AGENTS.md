@@ -9,6 +9,13 @@ Omnilister AI is a web application built on the 10x Astro Starter: Astro 7 (SSR,
 - **Cloudflare edge constraints.** Do not call Node.js APIs not covered by the `nodejs_compat` compatibility flag — they fail silently at runtime.
 - **Centralise route protection in `src/middleware.ts`.** Add protected paths to `PROTECTED_ROUTES`; per-page redirects are a bug.
 
+## Skills & Hooks
+
+- **Project skill `omnilister-db-change`** (`.claude/skills/omnilister-db-change/SKILL.md`): use it for any migration, RLS policy, column grant, storage bucket or Postgres function. It covers the `SECURITY DEFINER` pattern, permission tests and the workflow-only production rollout.
+- Generic 10x skills (`10x-plan`, `10x-implement`, `10x-e2e`, …) live next to it in `.claude/skills/`.
+- **Hook** (`.claude/settings.json`): after every `Write`/`Edit`, `vitest related <file> --run` runs, so fix failing related tests before moving on. **Husky pre-commit** runs `lint-staged`; never bypass it with `--no-verify`.
+- Agent permissions and the prompt-injection results are documented in `security-notes.md` §10–§11.
+
 ## Project Structure
 
 - `src/pages/` — file-based Astro routes

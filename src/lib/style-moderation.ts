@@ -89,3 +89,29 @@ export const ReportInput = z
     }
   });
 export type ReportInput = z.infer<typeof ReportInput>;
+
+// --- Moderator decision (US-04 §4; same rules as moderate_style()) --------------
+
+export const NOTE_HIDE_MIN = 5;
+export const NOTE_MAX = 1000;
+
+export const DecisionInput = z
+  .object({
+    action: z.enum(["hide", "restore"]),
+    version: z.number().int().min(0),
+    note: optionalComment,
+  })
+  .superRefine((input, ctx) => {
+    const length = input.note === null ? 0 : cpLength(input.note);
+    if (length > NOTE_MAX) {
+      ctx.addIssue({ code: "custom", path: ["note"], message: `Maksymalnie ${NOTE_MAX} znaków.` });
+    }
+    if (input.action === "hide" && length < NOTE_HIDE_MIN) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["note"],
+        message: `Przy ukryciu podaj uzasadnienie (min. ${NOTE_HIDE_MIN} znaków).`,
+      });
+    }
+  });
+export type DecisionInput = z.infer<typeof DecisionInput>;

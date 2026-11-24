@@ -1,11 +1,11 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { TRANSITIONS, type TransitionCase } from "../../fixtures/moderation-transitions";
 import type { TestUser } from "../setup";
-import { cleanupStyles, createStyle, reportViaApi, styleState } from "./helpers";
+import { cleanupStyles, createStyle, decideViaApi, reportViaApi, styleState } from "./helpers";
 
 // Parity: the SQL RPCs implement exactly the epic's transition table
 // (tests/fixtures/moderation-transitions.ts — the same table the TS unit tests use).
-// Decision cells (hide/restore) become real tests when US-04 adds moderate_style().
+// Decision cells (hide/restore) run against moderate_style() (US-04).
 
 afterEach(cleanupStyles);
 
@@ -46,8 +46,29 @@ describe("report_style() ⇔ epic transition table", () => {
       }
     });
   }
+});
 
+describe("moderate_style() ⇔ epic transition table", () => {
   for (const c of TRANSITIONS.filter((t) => t.needsUs04)) {
-    it.todo(`${label(c)} — moderate_style() arrives in US-04 (#17)`);
+    it(label(c), async () => {
+      const style = await arrange(c);
+      const before = await styleState(style.id);
+      const res = await decideViaApi("M", style.id, {
+        action: c.event,
+        version: before.version,
+        note: "decyzja moderatora",
+      });
+      const after = await styleState(style.id);
+
+      if (c.expect.ok) {
+        expect(res).toEqual({ status: 200, body: { from: c.status, to: c.expect.to } });
+        expect(after.status).toBe(c.expect.to);
+        expect(after.openReports).toHaveLength(c.event === "restore" ? 0 : c.openReports);
+        expect(after.actions.at(-1)).toMatchObject({ action: c.event, from_status: c.status, to_status: c.expect.to });
+      } else {
+        expect(res).toEqual({ status: 409, body: { error: c.expect.error } });
+        expect(after).toEqual(before);
+      }
+    });
   }
 });

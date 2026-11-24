@@ -1,6 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 import { createClient } from "@/lib/supabase";
 import { isModeratorRoute, isUnder, toRole } from "@/lib/auth/roles";
+import { getLimiter, rateLimitedResponse, rateLimitKey, rateLimitRule } from "@/lib/rate-limit";
 
 // Route protection lives here only (AGENTS.md hard rule) — never per page.
 const PROTECTED_ROUTES = ["/dashboard", "/objects", "/moderation"];
@@ -39,6 +40,26 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const path = context.url.pathname;
   const isApi = isUnder(path, "/api");
+
+  // Costly / brute-forceable endpoints (src/lib/rate-limit.ts). Fails open when the
+  // binding is missing or errors: availability over protection for these limits.
+  const rule = rateLimitRule(context.request.method, path);
+  if (rule) {
+    try {
+      const limiter = await getLimiter(rule.limiter);
+      if (limiter) {
+        const key = rateLimitKey(
+          rule,
+          context.request.headers.get("CF-Connecting-IP"),
+          context.locals.user?.id ?? null,
+        );
+        const { success } = await limiter.limit({ key });
+        if (!success) return rateLimitedResponse();
+      }
+    } catch (err) {
+      console.error("rate limit check failed", err);
+    }
+  }
 
   if (isModeratorRoute(path)) {
     if (!context.locals.user) {

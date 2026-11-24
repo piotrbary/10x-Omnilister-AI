@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase";
 import type { PhotoRecord } from "@/types/objects";
+import { withSignedOriginals } from "@/lib/photo-urls";
 
 function toPhotoRecord(row: {
   id: string;
@@ -55,7 +56,8 @@ export const GET: APIRoute = async (context) => {
     return new Response(JSON.stringify({ error: error.message }), { status: 500 });
   }
 
-  return new Response(JSON.stringify({ photos: data.map(toPhotoRecord) }), { status: 200 });
+  const photos = await withSignedOriginals(supabase, data.map(toPhotoRecord));
+  return new Response(JSON.stringify({ photos }), { status: 200 });
 };
 
 export const POST: APIRoute = async (context) => {
@@ -102,24 +104,20 @@ export const POST: APIRoute = async (context) => {
     return new Response(JSON.stringify({ error: "Object not found" }), { status: 404 });
   }
 
-  // Validate the client-supplied storage path before trusting it in getPublicUrl /
-  // DB insert: it must live under this user's + object's prefix. Without this, a
-  // caller can register another user's storage URL (cross-user hijack via the
-  // public original-photos bucket). See lessons.md "Validate client-provided
-  // storage paths before use".
+  // Validate the client-supplied storage path before trusting it in the DB insert:
+  // it must live under this user's + object's prefix. Without this, a caller could
+  // register another user's file and get signed URLs for it. See lessons.md
+  // "Validate client-provided storage paths before use".
   if (!path.startsWith(`${user.id}/${objectId}/`)) {
     return new Response(JSON.stringify({ error: "Invalid storage path" }), { status: 422 });
   }
-
-  const { data: urlData } = supabase.storage.from("original-photos").getPublicUrl(path);
-  const originalUrl = urlData.publicUrl;
 
   const { data: photoData, error: insertError } = await supabase
     .from("photos")
     .insert({
       user_id: user.id,
       object_id: objectId,
-      original_url: originalUrl,
+      original_url: path, // storage path; the bucket is private, readers sign it
       thumbnail_url: null,
       file_size_bytes: fileSize,
       mime_type: mimeType,
@@ -135,5 +133,6 @@ export const POST: APIRoute = async (context) => {
     return new Response(JSON.stringify({ error: insertError.message }), { status: 500 });
   }
 
-  return new Response(JSON.stringify({ photo: toPhotoRecord(photoData) }), { status: 201 });
+  const [photo] = await withSignedOriginals(supabase, [toPhotoRecord(photoData)]);
+  return new Response(JSON.stringify({ photo }), { status: 201 });
 };

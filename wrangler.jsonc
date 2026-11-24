@@ -14,4 +14,11 @@
 	"observability": {
 		"enabled": true,
 	},
+	// Rate limiting (src/lib/rate-limit.ts, security-notes.md). namespace_id must be unique
+	// in the Cloudflare account; limits are per location, period 10 or 60 s.
+	"ratelimits": [
+		{ "name": "AUTH_LIMITER", "namespace_id": "47101", "simple": { "limit": 10, "period": 60 } },
+		{ "name": "GUEST_AI_LIMITER", "namespace_id": "47102", "simple": { "limit": 5, "period": 60 } },
+		{ "name": "AI_LIMITER", "namespace_id": "47103", "simple": { "limit": 20, "period": 60 } },
+	],
 }

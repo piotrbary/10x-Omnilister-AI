@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { signOriginalPhotoUrl } from "@/lib/photo-urls";
 import type { Database } from "../types/database.generated";
 import type { QualityScoreSnapshot, TransformationJob } from "../types/transformations";
 import type { ObjectCategory } from "./config";
@@ -66,7 +67,7 @@ async function processJob(
       logs.push(`[2] Fetching original photo bytes mime=${photoRow.mime_type} url_len=${photoRow.original_url.length}`);
       await writeLog(supabase, job.id, job.user_id, logs);
 
-      const imageResponse = await fetch(photoRow.original_url);
+      const imageResponse = await fetch(await signOriginalPhotoUrl(supabase, photoRow.original_url));
       if (!imageResponse.ok) {
         throw new Error(`Failed to fetch original photo: HTTP ${imageResponse.status}`);
       }

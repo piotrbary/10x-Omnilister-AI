@@ -13,3 +13,9 @@ declare namespace App {
     };
   }
 }
+
+// Worker bindings (wrangler.jsonc). Only what the app reads; full types would need
+// @cloudflare/workers-types. Vitest aliases this module to tests/stubs/cloudflare-workers.ts.
+declare module "cloudflare:workers" {
+  export const env: Record<string, unknown>;
+}

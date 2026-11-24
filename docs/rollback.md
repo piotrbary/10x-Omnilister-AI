@@ -21,6 +21,11 @@ Our migrations are written so the previous app version keeps working after them
 `reporter_user_id`, so app versions from before v1.0 cannot run on today's schema.
 Don't roll the Worker back past PR #44.
 
+`20261124000001_private_original_photos.sql` made the photo bucket private. A Worker
+older than that release still builds public photo URLs, so after rolling the Worker back
+past it, images stay broken until a forward migration sets `public = true` again (which
+re-opens the gap described in `security-notes.md`).
+
 ## 2. Worker rollback (minutes, no rebuild)
 
 **GitHub Actions (preferred, audited):** Actions → _Rollback production_ → Run workflow:

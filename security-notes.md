@@ -78,6 +78,26 @@ is_public` (+ `user_id` on insert). `moderation_status`, `moderation_version` an
   `/api/debug/openrouter` (makes paid test calls) is restricted to moderators and no longer
   shows any part of the key.
 
+## 5a. Rate limiting
+
+Cloudflare Workers Rate Limiting binding (`wrangler.jsonc` → `ratelimits`), applied in
+`src/middleware.ts` from one rule table (`src/lib/rate-limit.ts`). Over the limit → `429
+{"error":"rate_limited"}` with `Retry-After: 60`.
+
+| Route (POST)                                                                              | Limiter            | Key       | Limit    |
+| ----------------------------------------------------------------------------------------- | ------------------ | --------- | -------- |
+| `/api/auth/signin`, `/api/auth/signup`                                                    | `AUTH_LIMITER`     | client IP | 10 / min |
+| `/api/transformations/guest`                                                              | `GUEST_AI_LIMITER` | client IP | 5 / min  |
+| `/api/transformations/start`, `/api/objects/:id/analyze`, `/api/quality-scores/photo/:id` | `AI_LIMITER`       | user id   | 20 / min |
+
+## 5b. Photo storage
+
+Both buckets are private. `original-photos` was public from `20260601000001` until
+`20261124000001`; the app now hands out signed URLs only (`src/lib/photo-urls.ts`): 1 hour
+for `<img>` in the owner's pages and API responses, 5 minutes for URLs passed to an AI
+provider. Storage policies allow reading and signing only under the owner's
+`{user_id}/…` prefix, so another user cannot obtain a URL for someone else's photo.
+
 ## 6. Secrets and configuration
 
 | Secret                                           | Where it lives                            | Used by                                   |
@@ -120,23 +140,23 @@ Cloudflare dashboard, then the GitHub secret. Revoke the old value in each case.
 | Decisions: only moderators, 404 for private styles, races, stale versions | `tests/integration/moderation/decision.test.ts`                                                     |
 | SQL ⇔ TS transition table                                                 | `tests/integration/moderation/parity.test.ts`                                                       |
 | Cross-account object/photo access (IDOR)                                  | `tests/integration/api/photos-ownership.test.ts`                                                    |
+| Rate-limit rules, 429, fail-open behaviour                                | `src/lib/rate-limit.test.ts`, `src/middleware.test.ts`                                              |
+| Private photos: signed URLs work, public URL and other users don't        | `tests/integration/api/private-photos.test.ts`, `src/lib/photo-urls.test.ts`                        |
 | Guest model allowlist, debug endpoint access                              | `tests/integration/transformations/guest.test.ts`, `tests/integration/api/debug-openrouter.test.ts` |
 | XSS rendering                                                             | `e2e/moderation-queue.spec.ts`, `e2e/moderation.spec.ts`                                            |
 
-## 9. Known gaps (accepted for v1.0, tracked)
+## 9. Known gaps (accepted, tracked)
 
-1. **No rate limiting** on any endpoint, including the guest transform (cost) and sign-in
-   (brute force — Supabase Auth has its own limits). Next step: Cloudflare WAF rate-limit
-   rule on `/api/transformations/guest` and `/api/auth/*`.
-2. **Original photos bucket is public** (`20260601000001`): anyone with a photo URL can open
-   it. Paths contain random UUIDs and are not listed anywhere public, but a shared URL never
-   expires. Next step: private bucket + signed URLs, as `transformed-photos` already does.
-3. **No security headers / CSP** beyond the platform defaults.
-4. **AI code review is advisory**: it flags many false positives (each answered on the PR),
+Fixed after v1.0.0: rate limiting (§5a) and the public original-photos bucket (§5b).
+
+1. **No security headers / CSP** beyond the platform defaults.
+2. **Rate limits fail open**: if the limiter binding is missing or errors, requests pass
+   (logged). Limits are per Cloudflare location and approximate.
+3. **AI code review is advisory**: it flags many false positives (each answered on the PR),
    so the human review stays the merge gate.
-5. **Supabase free tier pauses** the project after inactivity; the app then answers 5xx
+4. **Supabase free tier pauses** the project after inactivity; the app then answers 5xx
    until it is resumed in the dashboard.
-6. Unused secret `SUPABASE_ACCESS_TOKEN` (old migrate workflow) should be deleted from the
+5. Unused secret `SUPABASE_ACCESS_TOKEN` (old migrate workflow) should be deleted from the
    repository secrets and the token revoked in Supabase.
 
 Reporting a vulnerability: open a private security advisory on the GitHub repository

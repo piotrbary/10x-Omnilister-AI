@@ -24,7 +24,7 @@ function uint8ArrayToBase64(bytes: Uint8Array): string {
 
 // No auth by design (guest editor). Cost guard: only image-output models from the UI's
 // allowlist are accepted, so a caller cannot pick an arbitrary (expensive) model.
-// Rate limiting is an open item — see security-notes.md.
+// Rate limited per IP in the middleware (security-notes.md §5a).
 const GUEST_MODELS = new Set(TRANSFORMATION_MODELS.filter((m) => m.supportsImageOutput).map((m) => m.id));
 export const POST: APIRoute = async (context) => {
   try {

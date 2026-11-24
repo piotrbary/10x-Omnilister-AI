@@ -29,6 +29,8 @@ export const makeTestConfig = (include: string[], setupFiles: string[] = []) =>
       resolve: {
         alias: {
           "@": fileURLToPath(new URL("./src", import.meta.url)),
+          // Workers runtime module; the real one only exists inside workerd.
+          "cloudflare:workers": fileURLToPath(new URL("./tests/stubs/cloudflare-workers.ts", import.meta.url)),
         },
       },
       test: {

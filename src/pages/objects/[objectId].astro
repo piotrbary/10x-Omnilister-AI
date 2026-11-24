@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { withSignedOriginals } from "@/lib/photo-urls";
 import { createClient } from "@/lib/supabase";
 import PhotoGallery from "@/components/objects/PhotoGallery";
 import AnalysisSection from "@/components/AnalysisSection";
@@ -47,14 +48,17 @@ const { data: photosData } = await supabase
   .eq("object_id", objectId)
   .order("created_at", { ascending: true });
 
-const photos: PhotoRecord[] = (photosData ?? []).map((row) => ({
-  id: row.id,
-  objectId: row.object_id,
-  originalUrl: row.original_url,
-  fileSizeBytes: row.file_size_bytes,
-  mimeType: row.mime_type,
-  createdAt: row.created_at,
-}));
+const photos: PhotoRecord[] = await withSignedOriginals(
+  supabase,
+  (photosData ?? []).map((row) => ({
+    id: row.id,
+    objectId: row.object_id,
+    originalUrl: row.original_url,
+    fileSizeBytes: row.file_size_bytes,
+    mimeType: row.mime_type,
+    createdAt: row.created_at,
+  })),
+);
 
 // Pre-load quality scores — keep latest per photo
 const photoIds = photos.map((p) => p.id);

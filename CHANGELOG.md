@@ -5,6 +5,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- Rate limiting with the Workers Rate Limiting binding: sign-in/sign-up 10/min and guest AI
+  transform 5/min per IP, signed-in AI calls 20/min per user; `429 rate_limited` with
+  `Retry-After`.
+- The `original-photos` bucket is private again; pages and APIs return signed URLs (1 h for
+  display, 5 min for AI providers). New uploads store the storage path.
+
 ## [1.0.0] — 2026-11-24
 
 First release. Production: https://omnilister-ai.peter-be-cloud.workers.dev

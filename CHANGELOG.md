@@ -13,6 +13,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   and transformation requests; a vision-model before/after check rejects results that change
   the product (`422 product_altered`, failed job without retries). Polish error messages in
   the editor and style form.
+- A text-only reply from the image model (usually a refusal to change the product) is now
+  `422 model_refused` instead of a generic 500; jobs fail without retries.
+- Re-test in production recorded in `security-notes.md` §11.3: the original attack is
+  rejected up front; a paraphrase is caught by the before/after check (`422 product_altered`).
 
 ### Added
 

@@ -19,6 +19,10 @@ on:
         description: "Only show what would be applied"
         type: boolean
         default: true
+      repair_history:
+        description: "One-off: re-key the 13 migrations applied via MCP (20260620…) to their repo versions (history table only, no schema change)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -78,6 +82,19 @@ jobs:
           cache: npm
       - run: npm ci
       # DB_URL contains the password; GitHub masks it in logs and the runner is ephemeral.
+      # The first 13 migrations were applied through the Supabase MCP, which records
+      # its own timestamps. Names were verified 1:1 against the repo files on 2026-11-24.
+      - name: Repair migration history
+        if: ${{ inputs.repair_history }}
+        run: |
+          npx supabase migration repair --db-url "$DB_URL" --status reverted \
+            20260620115854 20260620115859 20260620115907 20260620115914 20260620115923 \
+            20260620115932 20260620115944 20260620115951 20260620115956 20260620120006 \
+            20260620120010 20260620120014 20260620120028
+          npx supabase migration repair --db-url "$DB_URL" --status applied \
+            20260530000000 20260530000001 20260530000002 20260530000003 20260530000004 \
+            20260530000005 20260530000006 20260530000007 20260531000001 20260531000002 \
+            20260601000001 20260601000002 20260602000001
       - name: Migration history (local vs remote)
         run: npx supabase migration list --db-url "$DB_URL"
       - name: Dry run

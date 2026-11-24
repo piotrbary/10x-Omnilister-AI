@@ -117,6 +117,16 @@ describe("middleware — rate limiting (security-notes.md)", () => {
     expect(((await onRequest(post("/api/transformations/guest"), next)) as Response).status).toBe(200);
   });
 
+  it("skips IP rules when Cloudflare did not supply a client IP", async () => {
+    allow = false;
+    const c = ctx("/api/transformations/guest");
+    (c as { request: Request }).request = new Request("http://localhost/api/transformations/guest", {
+      method: "POST",
+    });
+    expect(((await onRequest(c, next)) as Response).status).toBe(200);
+    expect(keys).toEqual([]);
+  });
+
   it("does not touch routes without a rule", async () => {
     allow = false;
     expect(((await onRequest(post("/api/styles"), next)) as Response).status).toBe(200);

@@ -56,10 +56,15 @@ export function rateLimitRule(method: string, path: string): RateLimitRule | nul
   return RULES.find((r) => r.method === method.toUpperCase() && r.pattern.test(normalised))?.rule ?? null;
 }
 
-/** Key for the limiter: scope + caller identity. */
-export function rateLimitKey(rule: RateLimitRule, ip: string | null, userId: string | null): string {
-  const who = rule.keyBy === "user" && userId ? `user:${userId}` : `ip:${ip ?? "unknown"}`;
-  return `${rule.scope}:${who}`;
+/**
+ * Key for the limiter: scope + caller identity, or null when there is nobody to key on.
+ * The client IP comes from `CF-Connecting-IP`, which Cloudflare always sets (and
+ * overwrites) in production. Without it — local dev, preview, E2E — IP rules are skipped
+ * instead of putting every caller into one shared "unknown" bucket.
+ */
+export function rateLimitKey(rule: RateLimitRule, ip: string | null, userId: string | null): string | null {
+  if (rule.keyBy === "user" && userId) return `${rule.scope}:user:${userId}`;
+  return ip ? `${rule.scope}:ip:${ip}` : null;
 }
 
 export const RETRY_AFTER_SECONDS = 60;

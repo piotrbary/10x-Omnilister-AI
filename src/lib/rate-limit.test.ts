@@ -33,7 +33,9 @@ describe("rateLimitKey", () => {
     expect(rateLimitKey(ai, "1.2.3.4", "u1")).toBe("ai:user:u1");
     expect(rateLimitKey(ai, "1.2.3.4", null)).toBe("ai:ip:1.2.3.4");
     expect(rateLimitKey(guest, "1.2.3.4", "u1")).toBe("guest-ai:ip:1.2.3.4");
-    expect(rateLimitKey(guest, null, null)).toBe("guest-ai:ip:unknown");
+    // No client IP (local dev / E2E, never in production behind Cloudflare) → not limited.
+    expect(rateLimitKey(guest, null, null)).toBeNull();
+    expect(rateLimitKey(ai, null, null)).toBeNull();
   });
 });
 

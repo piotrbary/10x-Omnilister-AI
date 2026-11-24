@@ -53,8 +53,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
           context.request.headers.get("CF-Connecting-IP"),
           context.locals.user?.id ?? null,
         );
-        const { success } = await limiter.limit({ key });
-        if (!success) return rateLimitedResponse();
+        if (key) {
+          const { success } = await limiter.limit({ key });
+          if (!success) return rateLimitedResponse();
+        }
       }
     } catch (err) {
       console.error("rate limit check failed", err);

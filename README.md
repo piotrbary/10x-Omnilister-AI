@@ -32,6 +32,9 @@ cech, których produkt nie posiada).
 5. **Globalna biblioteka stylów** — dobre prompty publikujesz pod nazwą, dostępne dla
    wszystkich użytkowników.
 
+> **Uwaga:** repozytorium nie ma jeszcze struktury z kursu AI Tech Leaders, ale spełnia
+> minimalne wymagania projektowe opisane poniżej. Strukturę z kursu będzie miało za kilka dni :)
+
 ## Wymagania AI Tech Leaders
 
 Wszystkie 10 wymagań obowiązkowych i wszystkie 4 „mile widziane” są spełnione. Sprawdzone w repozytorium i na produkcji: pliki istnieją, aplikacja odpowiada, a na czystość systemu projektowego jest automat w CI.
